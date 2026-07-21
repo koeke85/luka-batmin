@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="fw-bold mb-4">📊 數據分析</h2>
+    
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card md-card p-4 text-center">
+                <span class="text-muted fw-medium d-block mb-1">平均單場出席人數</span>
+                <h3 class="fw-bold text-primary" id="avg-attendance">-</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card md-card p-4 text-center">
+                <span class="text-muted fw-medium d-block mb-1">平均單場總費用</span>
+                <h3 class="fw-bold text-secondary" id="avg-cost">-</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card md-card p-4 text-center">
+                <span class="text-muted fw-medium d-block mb-1">最高出席紀錄</span>
+                <h3 class="fw-bold text-success" id="max-attendance">-</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card md-card">
+                <div class="md-card-header">
+                    <span class="material-icons-round text-primary">show_chart</span>
+                    出席人數趨勢圖
+                </div>
+                <div class="card-body md-card-body">
+                    <canvas id="attendanceChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card md-card">
+                <div class="md-card-header">
+                    <span class="material-icons-round text-primary">pie_chart</span>
+                    月份分佈
+                </div>
+                <div class="card-body md-card-body">
+                    <canvas id="monthChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 1. 準備資料
+        const activities = {{ activities|tojson }};
+        if (!activities || activities.length === 0) return;
+
+        // 格式化日期與人數
+        const labels = activities.map(a => a.activity_date).reverse();
+        const dataAttendance = activities.map(a => a.total_people).reverse();
+        const dataCosts = activities.map(a => a.court_fee + a.ball_fee).reverse();
+
+        // 計算統計數值
+        const avgAttendance = (dataAttendance.reduce((a, b) => a + b, 0) / dataAttendance.length).toFixed(1);
+        const avgCost = (dataCosts.reduce((a, b) => a + b, 0) / dataCosts.length).toFixed(0);
+        const maxAttendance = Math.max(...dataAttendance);
+
+        document.getElementById('avg-attendance').innerText = avgAttendance + ' 人';
+        document.getElementById('avg-cost').innerText = '$' + avgCost;
+        document.getElementById('max-attendance').innerText = maxAttendance + ' 人';
+
+        // 2. 趨勢圖 (Line Chart)
+        new Chart(document.getElementById('attendanceChart'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: '出席人數',
+                    data: dataAttendance,
+                    borderColor: '#006a60',
+                    backgroundColor: 'rgba(0, 106, 96, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 5,
+                    pointBackgroundColor: '#006a60'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { stepSize: 1 } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // 3. 月份分佈圖 (Bar Chart)
+        const monthCounts = {};
+        activities.forEach(a => {
+            const month = a.activity_date.substring(0, 7); // YYYY-MM
+            monthCounts[month] = (monthCounts[month] || 0) + 1;
+        });
+
+        new Chart(document.getElementById('monthChart'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(monthCounts),
+                datasets: [{
+                    label: '活動場次',
+                    data: Object.values(monthCounts),
+                    backgroundColor: '#a3f4e5',
+                    borderColor: '#006a60',
+                    borderWidth: 1,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { stepSize: 1 } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

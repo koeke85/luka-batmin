@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="fw-bold mb-4">👥 成員餘額管理</h2>
+
+    <div class="card md-card">
+        <div class="md-card-header d-flex justify-content-between align-items-center">
+            <span>社團成員清冊</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table md-table md-table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>姓名</th>
+                            <th>戶別</th>
+                            <th>類型</th>
+                            <th>目前餘額</th>
+                            <th class="text-end">動作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in members %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="avatar-circle">
+                                        {{ m.name[0] if m.name else '?' }}
+                                    </div>
+                                    <span class="fw-bold text-dark">{{ m.name }}</span>
+                                </div>
+                            </td>
+                            <td>{{ m.household or '無' }}</td>
+                            <td>
+                                {% if m.member_type == 'regular' %}
+                                <span class="badge bg-teal-subtle text-teal rounded-pill px-2.5 py-1">儲值會員</span>
+                                {% else %}
+                                <span class="badge bg-orange-subtle text-orange rounded-pill px-2.5 py-1">臨時會員</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge {% if m.balance < 200 %}bg-danger-subtle text-danger{% else %}bg-success-subtle text-success{% endif %} rounded-pill px-2.5 py-1.5 fw-bold" style="font-size: 0.9rem;">
+                                    ${{ m.balance }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <a href="/members/{{ m.id }}" class="btn btn-sm btn-md-tonal">
+                                    <span class="material-icons-round fs-6 align-middle me-1">visibility</span> 明細與編輯
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">目前尚無成員</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

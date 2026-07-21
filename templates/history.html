@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">📜 歷史費用紀錄</h2>
+        <a href="/export_excel" class="btn btn-md-tonal d-inline-flex align-items-center gap-2">
+            <span class="material-icons-round">file_download</span> 匯出 Excel
+        </a>
+    </div>
+
+    <div class="row g-4">
+        {% for item in history_data %}
+        <div class="col-12">
+            <div class="card md-card">
+                <div class="md-card-header bg-light">
+                    <div class="d-flex justify-content-between align-items-center w-100">
+                        <div>
+                            <span class="fw-bold fs-5">{{ item.act.activity_date }}</span>
+                            <span class="badge bg-secondary-subtle text-dark ms-2">{{ item.act.total_people }} 人出席</span>
+                            <a href="/history/{{ item.act.id }}/edit" class="btn btn-sm btn-outline-secondary ms-3 py-1 px-2 d-inline-flex align-items-center gap-1">
+                                <span class="material-icons-round fs-6">edit</span> 編輯活動
+                            </a>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-muted fs-7 me-2">當週收支:</span>
+                            <span class="fw-bold {% if item.net_surplus >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                ${{ item.net_surplus }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body md-card-body">
+                    <!-- 財務結算摘要 -->
+                    <div class="row g-3 mb-4 bg-light p-3 rounded-md">
+                        <div class="col-md-3">支出總額: <span class="fw-bold">${{ item.total_expense }}</span></div>
+                        <div class="col-md-3">收入總額: <span class="fw-bold text-primary">${{ item.total_revenue }}</span></div>
+                        <div class="col-md-3">週結餘: <span class="fw-bold {% if item.net_surplus >= 0 %}text-success{% else %}text-danger{% endif %}">${{ item.net_surplus }}</span></div>
+                        <div class="col-md-3">累計結餘: <span class="fw-bold text-dark">${{ item.cumulative_surplus }}</span></div>
+                    </div>
+
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr class="text-muted fs-7">
+                                <th>姓名</th><th>類型</th><th class="text-end">扣款金額</th><th>備註</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in item.act.records %}
+                            <tr>
+                                <td class="fw-medium">{{ record.member.name }}</td>
+                                <td>
+                                    <span class="badge {% if record.member.member_type == 'regular' %}bg-teal-subtle text-teal{% else %}bg-orange-subtle text-orange{% endif %} rounded-pill">
+                                        {{ '儲值' if record.member.member_type == 'regular' else '臨時' }}
+                                    </span>
+                                </td>
+                                <td class="text-end fw-bold text-danger">-${{ record.deducted_amount }}</td>
+                                <td class="fs-7">
+                                    {% if record.deducted_amount == 100 and item.is_capped %}
+                                    <span class="text-danger fw-bold">(已達扣款上限 $100)</span>
+                                    {% else %}
+                                    正常分攤
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="mb-4">
+        <a href="/members" class="text-decoration-none d-inline-flex align-items-center gap-1 text-muted mb-2">
+            <span class="material-icons-round">arrow_back</span> 返回成員清冊
+        </a>
+        <h2 class="fw-bold">{{ member.name }} — 個人餘額與軌跡</h2>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Column: Balance history -->
+        <div class="col-lg-8">
+            <div class="card md-card">
+                <div class="md-card-header">餘額變動紀錄</div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table md-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>時間</th>
+                                    <th>異動內容</th>
+                                    <th class="text-end">變動金額</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for h in history %}
+                                <tr>
+                                    <td>{{ h.timestamp }}</td>
+                                    <td>{{ h.description }}</td>
+                                    <td class="text-end fw-bold {% if h.amount_changed >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                        {% if h.amount_changed >= 0 %}+{% endif %}${{ h.amount_changed }}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center py-5 text-muted">目前尚無異動紀錄</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Adjust balance form -->
+        <div class="col-lg-4">
+            <div class="card md-card">
+                <div class="md-card-header"><span class="material-icons-round text-primary">edit</span> 手動修正餘額</div>
+                <div class="card-body md-card-body">
+                    <form action="/members/{{ member.id }}/adjust_balance" method="post">
+                        <div class="form-floating mb-3">
+                            <input type="number" name="amount" class="form-control" value="{{ member.balance }}" required>
+                            <label>新儲值餘額 ($)</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input type="text" name="description" class="form-control" placeholder="原因" required>
+                            <label>修正原因說明</label>
+                        </div>
+                        <button type="submit" class="btn btn-md-filled w-100 py-3">手動更新餘額</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

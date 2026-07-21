@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="fw-bold mb-4">⚙️ 設定中心</h2>
+    
+    <div class="row g-4">
+        <!-- Left Column -->
+        <div class="col-lg-6">
+            <!-- System & Activity Settings -->
+            <form action="/update_system_settings" method="post">
+                <div class="card md-card">
+                    <div class="md-card-header"><span class="material-icons-round text-primary">computer</span> 系統與活動規則</div>
+                    <div class="card-body md-card-body">
+                        <div class="form-floating mb-3">
+                            <input type="text" name="system_name" class="form-control" value="{{ settings.system_name }}" required>
+                            <label>系統名稱</label>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-6"><div class="form-floating"><input type="number" name="default_court_fee" class="form-control" value="{{ settings.default_court_fee }}" required><label>預設場地費</label></div></div>
+                            <div class="col-6"><div class="form-floating"><input type="number" name="ball_price_per_tube" class="form-control" value="{{ settings.ball_price_per_tube }}" required><label>球桶單價</label></div></div>
+                            <div class="col-6"><div class="form-floating"><input type="number" name="balls_per_tube" class="form-control" value="{{ settings.balls_per_tube }}" required><label>每桶球數</label></div></div>
+                            <div class="col-6"><div class="form-floating"><input type="number" name="maintenance_fee" class="form-control" value="{{ settings.maintenance_fee }}" required><label>每人維運費</label></div></div>
+                            <div class="col-6"><div class="form-floating"><input type="number" name="max_fee_cap" class="form-control" value="{{ settings.max_fee_cap }}" required><label>費用上限</label></div></div>
+                            <div class="col-6"><div class="form-floating"><input type="number" name="temp_member_fee" class="form-control" value="{{ settings.temp_member_fee }}" required><label>臨時費</label></div></div>
+                            <div class="col-12"><div class="form-floating"><input type="number" name="low_balance_threshold" class="form-control" value="{{ settings.low_balance_threshold }}" required><label>低餘額提醒門檻</label></div></div>
+                        </div>
+                        <button type="submit" class="btn btn-md-filled w-100 mt-3">儲存系統設定</button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Change Password (for current user) -->
+            <form action="/settings/change_password" method="post">
+                <div class="card md-card">
+                    <div class="md-card-header"><span class="material-icons-round text-primary">lock</span> 修改我的密碼</div>
+                    <div class="card-body md-card-body">
+                        <div class="form-floating mb-2">
+                            <input type="password" name="current_password" class="form-control" required>
+                            <label>目前密碼</label>
+                        </div>
+                        <div class="form-floating mb-2">
+                            <input type="password" name="new_password" class="form-control" required>
+                            <label>新密碼</label>
+                        </div>
+                        <button type="submit" class="btn btn-md-tonal w-100">更新密碼</button>
+                    </div>
+                </div>
+            </form>
+
+            {% if is_super %}
+            <!-- Add Admin (super admin only) -->
+            <form action="/settings/add_admin" method="post">
+                <div class="card md-card">
+                    <div class="md-card-header"><span class="material-icons-round text-primary">person_add</span> 新增管理員</div>
+                    <div class="card-body md-card-body">
+                        <div class="form-floating mb-2">
+                            <input type="text" name="new_username" class="form-control" required>
+                            <label>帳號</label>
+                        </div>
+                        <div class="form-floating mb-2">
+                            <input type="password" name="new_password" class="form-control" required>
+                            <label>密碼</label>
+                        </div>
+                        <button type="submit" class="btn btn-md-tonal w-100">新增管理員</button>
+                    </div>
+                </div>
+            </form>
+            {% endif %}
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-lg-6">
+            <!-- Initialization / Balances -->
+            <form action="/update_initial_balances" method="post">
+                <div class="card md-card">
+                    <div class="md-card-header"><span class="material-icons-round text-primary">account_balance_wallet</span> 初始化餘額與基金</div>
+                    <div class="card-body md-card-body">
+                        <div class="form-floating mb-3">
+                            <input type="number" name="op_fund_init" class="form-control" value="{{ op_fund_balance }}" required>
+                            <label>社團維運金(基金)總額</label>
+                        </div>
+                        <hr>
+                        <table class="table align-middle">
+                            <thead><tr><th>姓名</th><th>餘額</th></tr></thead>
+                            <tbody>
+                                {% for m in members %}
+                                <tr>
+                                    <td>{{ m.name }}</td>
+                                    <td><input type="number" name="bal_{{ m.id }}" class="form-control form-control-sm" value="{{ m.balance }}"></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <button type="submit" class="btn btn-md-tonal w-100 mt-3">更新初始餘額資料</button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Admin Account List -->
+            <div class="card md-card">
+                <div class="md-card-header"><span class="material-icons-round text-primary">people</span> 管理員帳號列表</div>
+                <div class="card-body md-card-body p-0">
+                    <table class="table md-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>帳號</th>
+                                <th>角色</th>
+                                {% if is_super %}<th class="text-end">管理</th>{% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in users %}
+                            <tr>
+                                <td>
+                                    <span class="fw-bold">{{ u.username }}</span>
+                                </td>
+                                <td>
+                                    {% if u.username == 'admin' %}
+                                    <span class="badge bg-danger-subtle text-danger rounded-pill px-2 py-1">超級管理員</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2 py-1">一般管理員</span>
+                                    {% endif %}
+                                </td>
+                                {% if is_super %}
+                                <td class="text-end">
+                                    <button class="btn btn-sm btn-outline-secondary px-2 py-1" onclick="openAdminEdit('{{ u.username }}')" title="編輯密碼">✎</button>
+                                    {% if u.username != 'admin' %}
+                                    <form action="/settings/delete_admin" method="post" class="d-inline" onsubmit="return confirm('確定刪除管理員 {{ u.username }}？')">
+                                        <input type="hidden" name="delete_username" value="{{ u.username }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger px-2 py-1" title="刪除帳號">🗑</button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Hidden Reset Section -->
+            <div class="card md-card border border-danger border-opacity-50 mt-4" style="opacity: 0.6;">
+                <div class="md-card-header text-danger">
+                    <span class="material-icons-round text-danger">warning</span> 
+                    危險區域 — 清除所有資料
+                    <span class="badge bg-danger ms-auto" style="cursor:pointer;" onclick="this.parentElement.parentElement.style.opacity='1'">顯示</span>
+                </div>
+                <div class="card-body md-card-body">
+                    <p class="text-muted small">此操作將刪除所有活動、成員、餘額紀錄、設定，並重置管理員為 admin/admin。</p>
+                    <form action="/admin/reset" method="post" onsubmit="return confirm('⚠️ 確定要清除所有資料？此操作無法復原！')">
+                        <div class="form-floating mb-2">
+                            <input type="text" name="admin_user" class="form-control" required>
+                            <label>管理員帳號</label>
+                        </div>
+                        <div class="form-floating mb-2">
+                            <input type="password" name="admin_pass" class="form-control" required>
+                            <label>管理員密碼</label>
+                        </div>
+                        <button type="submit" class="btn btn-outline-danger w-100">清除所有資料</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Admin Modal (super admin only) -->
+{% if is_super %}
+<div class="modal fade" id="editAdminModal" tabindex="-1">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content" style="border-radius: var(--radius-lg);">
+            <form action="/settings/edit_admin" method="post">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">編輯管理員密碼</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="text-muted small">帳號</label>
+                        <input type="text" name="edit_username" class="form-control" id="edit-admin-username" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small">新密碼</label>
+                        <input type="password" name="edit_password" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">儲存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function openAdminEdit(username) {
+    document.getElementById('edit-admin-username').value = username;
+    new bootstrap.Modal(document.getElementById('editAdminModal')).show();
+}
+</script>
+{% endif %}
+{% endblock %}

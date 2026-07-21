@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>羽球社團經費管理系統</title>
+    <!-- Google Fonts: Roboto & Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Google Material Icons Round -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Icons+Round" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Chart.js for beautiful charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            /* Material Design 3 Colors (Teal & Indigo Sporty Palette) */
+            --md-primary: #006a60;
+            --md-primary-hover: #005a52;
+            --md-primary-container: #a3f4e5;
+            --md-on-primary-container: #00201c;
+            --md-secondary: #4a635f;
+            --md-secondary-container: #cce8e2;
+            --md-on-secondary-container: #05201c;
+            --md-surface: #f4fbf8;
+            --md-surface-card: #ffffff;
+            --md-surface-variant: #dae5e1;
+            --md-on-surface: #191c1b;
+            --md-on-surface-variant: #3f4946;
+            --md-outline: #6f7976;
+            --md-error: #ba1a1a;
+            --md-error-container: #ffdad6;
+            --md-on-error-container: #410002;
+            --md-success: #006e1c;
+            --md-success-container: #b4f8ad;
+            --md-on-success-container: #002203;
+            --md-warning: #b75c00;
+            --md-warning-container: #ffddb3;
+            --md-on-warning-container: #2f1500;
+            
+            /* Border Radii */
+            --radius-xs: 4px;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --radius-pill: 100px;
+        }
+
+        /* Global Typography & Background */
+        body {
+            font-family: 'Roboto', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background-color: var(--md-surface);
+            color: var(--md-on-surface);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        /* Navigation Drawer (Sidebar) - M3 Spec */
+        .nav-drawer {
+            background-color: #f7f2fa;
+            border-right: 1px solid var(--md-surface-variant);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+        
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            color: var(--md-primary);
+        }
+        
+        .nav-link-m3 {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 24px;
+            color: var(--md-on-surface-variant);
+            font-weight: 500;
+            border-radius: var(--radius-pill);
+            text-decoration: none !important;
+            margin-bottom: 6px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .nav-link-m3:hover {
+            background-color: rgba(0, 106, 96, 0.08);
+            color: var(--md-primary);
+        }
+        .nav-link-m3.active {
+            background-color: var(--md-primary-container);
+            color: var(--md-on-primary-container);
+            font-weight: 700;
+        }
+        .nav-link-m3 .material-icons-round {
+            font-size: 1.4rem;
+        }
+
+        /* Mobile Bottom Navigation Bar - M3 Spec */
+        .mobile-nav-bar {
+            display: none;
+            background-color: #f7f2fa;
+            border-top: 1px solid var(--md-surface-variant);
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            z-index: 1000;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 8px;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+        }
+        .mobile-nav-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--md-on-surface-variant);
+            text-decoration: none !important;
+            font-size: 0.72rem;
+            font-weight: 500;
+            flex: 1;
+            height: 100%;
+            transition: all 0.2s ease;
+        }
+        .mobile-nav-link .nav-icon-container {
+            padding: 4px 20px;
+            border-radius: var(--radius-pill);
+            transition: all 0.2s ease;
+            margin-bottom: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .mobile-nav-link.active {
+            color: var(--md-primary);
+            font-weight: 700;
+        }
+        .mobile-nav-link.active .nav-icon-container {
+            background-color: var(--md-primary-container);
+            color: var(--md-on-primary-container);
+        }
+
+        /* Layout Framework */
+        .main-content {
+            margin-left: 280px;
+            padding: 40px;
+            min-height: 100vh;
+            background-color: var(--md-surface);
+        }
+
+        @media (max-width: 991px) {
+            .nav-drawer {
+                display: none !important;
+            }
+            .mobile-nav-bar {
+                display: flex;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+                padding-bottom: 100px;
+            }
+        }
+
+        /* Material Design Cards */
+        .md-card {
+            border: none;
+            background-color: var(--md-surface-card);
+            border-radius: var(--radius-xl);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 24px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .md-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.08);
+        }
+        .md-card-header {
+            background-color: transparent;
+            border-bottom: 1px solid var(--md-surface-variant);
+            padding: 20px 24px 12px 24px;
+            font-weight: 700;
+            font-size: 1.15rem;
+            color: var(--md-on-surface);
+        }
+        .md-card-body {
+            padding: 24px;
+        }
+
+        /* Modern Stats Cards Soft Backgrounds */
+        .bg-primary-container-soft {
+            background-color: #f0f7f7 !important;
+        }
+        .bg-secondary-container-soft {
+            background-color: #f3f1f7 !important;
+        }
+        .bg-error-container-soft {
+            background-color: #fff4f4 !important;
+        }
+        .bg-success-container-soft {
+            background-color: #f2faf3 !important;
+        }
+        .bg-warning-container-soft {
+            background-color: #fffbf2 !important;
+        }
+        
+        .bg-primary-container {
+            background-color: var(--md-primary-container) !important;
+        }
+        .bg-secondary-container {
+            background-color: var(--md-secondary-container) !important;
+        }
+        .bg-error-container {
+            background-color: var(--md-error-container) !important;
+        }
+        .bg-success-container {
+            background-color: var(--md-success-container) !important;
+        }
+        .bg-warning-container {
+            background-color: var(--md-warning-container) !important;
+        }
+        
+        .stat-icon-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+        }
+
+        /* Form Controls Styling */
+        .form-floating > .form-control,
+        .form-floating > .form-select {
+            border-radius: var(--radius-md);
+            border: 1px solid var(--md-outline);
+            background-color: transparent;
+            color: var(--md-on-surface);
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+        .form-floating > .form-control:focus,
+        .form-floating > .form-select:focus {
+            border-color: var(--md-primary);
+            box-shadow: 0 0 0 3px rgba(0, 106, 96, 0.15);
+        }
+        .form-floating > label {
+            color: var(--md-on-surface-variant);
+            font-size: 0.95rem;
+        }
+
+        /* Material Design Pill Buttons */
+        .btn-md-filled {
+            background-color: var(--md-primary);
+            color: #ffffff !important;
+            font-weight: 600;
+            border: none;
+            border-radius: var(--radius-pill);
+            padding: 10px 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+            transition: all 0.2s ease;
+        }
+        .btn-md-filled:hover {
+            background-color: var(--md-primary-hover);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transform: translateY(-1px);
+        }
+        .btn-md-filled:active {
+            transform: translateY(1px);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+        }
+
+        .btn-md-tonal {
+            background-color: var(--md-primary-container);
+            color: var(--md-on-primary-container) !important;
+            font-weight: 600;
+            border: none;
+            border-radius: var(--radius-pill);
+            padding: 8px 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+        .btn-md-tonal:hover {
+            filter: brightness(0.95);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        /* Selectable Member Chips (Attendance list) */
+        .attendee-chips-container {
+            max-height: 250px;
+            overflow-y: auto;
+            padding: 8px;
+            border-radius: var(--radius-md);
+            border: 1px dashed var(--md-outline);
+            background-color: rgba(218, 229, 225, 0.2);
+        }
+        .attendee-chip {
+            margin: 4px;
+        }
+        .attendee-chip .btn-check + .btn-chip {
+            background-color: #ffffff;
+            color: var(--md-on-surface-variant);
+            border: 1px solid var(--md-outline);
+            border-radius: var(--radius-pill);
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }
+        .attendee-chip .btn-check:hover + .btn-chip {
+            background-color: rgba(0, 106, 96, 0.05);
+            border-color: var(--md-primary);
+            color: var(--md-primary);
+        }
+        .attendee-chip .btn-check:checked + .btn-chip {
+            background-color: var(--md-primary-container);
+            color: var(--md-on-primary-container);
+            border-color: var(--md-primary);
+            box-shadow: 0 2px 4px rgba(0, 106, 96, 0.15);
+        }
+        .attendee-chip .btn-check:checked + .btn-chip .chip-icon-unselected {
+            display: none !important;
+        }
+        .attendee-chip .btn-check:checked + .btn-chip .chip-icon-selected {
+            display: inline-block !important;
+        }
+        .attendee-chip .chip-badge {
+            font-size: 0.72rem;
+            padding: 1px 6px;
+            border-radius: var(--radius-sm);
+            background-color: rgba(0,0,0,0.06);
+            margin-left: 6px;
+            font-weight: 700;
+        }
+        .attendee-chip .btn-check:checked + .btn-chip .chip-badge {
+            background-color: rgba(0, 106, 96, 0.12);
+        }
+
+        /* Custom Responsive Modern Tables */
+        .md-table {
+            width: 100%;
+            margin-bottom: 0;
+            color: var(--md-on-surface);
+            vertical-align: middle;
+        }
+        .md-table th {
+            font-weight: 600;
+            color: var(--md-on-surface-variant);
+            background-color: var(--md-surface-variant);
+            border-bottom: none;
+            padding: 14px 18px;
+            font-size: 0.88rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .md-table td {
+            padding: 16px 18px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            background-color: transparent;
+        }
+        .md-table tr:last-child td {
+            border-bottom: none;
+        }
+        .md-table-hover tbody tr:hover td {
+            background-color: rgba(0, 106, 96, 0.03);
+        }
+
+        /* Recharge Input Form */
+        .recharge-form .input-group {
+            border-radius: var(--radius-pill);
+            overflow: hidden;
+            border: 1px solid var(--md-outline);
+            background-color: #ffffff;
+            transition: all 0.2s ease;
+            max-width: 180px;
+        }
+        .recharge-form .form-control {
+            border: none !important;
+            box-shadow: none !important;
+            font-size: 0.85rem;
+            padding: 6px 4px;
+        }
+        .recharge-form .input-group-text {
+            background-color: transparent;
+            border: none;
+            color: var(--md-on-surface-variant);
+            font-weight: 600;
+            padding-left: 12px;
+            padding-right: 2px;
+            font-size: 0.85rem;
+        }
+        .recharge-form .btn {
+            border-radius: var(--radius-pill) !important;
+            margin: 2px;
+            font-size: 0.8rem;
+            padding: 4px 12px;
+        }
+        .recharge-form .input-group:focus-within {
+            border-color: var(--md-primary);
+            box-shadow: 0 0 0 3px rgba(0, 106, 96, 0.15);
+        }
+
+        /* Avatar Styling */
+        .avatar-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--md-secondary-container);
+            color: var(--md-on-secondary-container);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* Sub-Badges Colors */
+        .bg-teal-subtle {
+            background-color: #e0f2f1 !important;
+        }
+        .text-teal {
+            color: #00796b !important;
+        }
+        .bg-orange-subtle {
+            background-color: #fff3e0 !important;
+        }
+        .text-orange {
+            color: #e65100 !important;
+        }
+        .bg-danger-subtle {
+            background-color: var(--md-error-container) !important;
+        }
+        .text-danger {
+            color: var(--md-error) !important;
+        }
+        .bg-success-subtle {
+            background-color: var(--md-success-container) !important;
+        }
+        .text-success {
+            color: var(--md-success) !important;
+        }
+        .bg-warning-subtle {
+            background-color: var(--md-warning-container) !important;
+        }
+        .text-warning {
+            color: var(--md-warning) !important;
+        }
+
+        /* App Banner Header */
+        .page-header-banner {
+            background: linear-gradient(135deg, #004d40 0%, #006a60 50%, #00796b 100%);
+            border-radius: var(--radius-xl);
+            padding: 24px 32px;
+            color: #ffffff;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 12px rgba(0, 106, 96, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--md-outline);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--md-secondary);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Desktop Navigation Drawer (Sidebar) -->
+    <nav class="nav-drawer">
+        <div class="nav-logo">
+            <span class="material-icons-round fs-2">sports_tennis</span>
+            <span class="fs-5 fw-bold tracking-tight">羽球經費管理</span>
+        </div>
+        <div class="d-flex flex-column justify-content-between h-100">
+            <div>
+                <a href="#home" class="nav-link-m3 active" data-tab="home">
+                    <span class="material-icons-round">home</span>
+                    <span>首頁登記</span>
+                </a>
+                <a href="#analytics" class="nav-link-m3" data-tab="analytics">
+                    <span class="material-icons-round">insights</span>
+                    <span>數據分析</span>
+                </a>
+                <a href="#finance" class="nav-link-m3" data-tab="finance">
+                    <span class="material-icons-round">account_balance_wallet</span>
+                    <span>費用總覽</span>
+                </a>
+                <a href="#history" class="nav-link-m3" data-tab="history">
+                    <span class="material-icons-round">history</span>
+                    <span>歷史費用</span>
+                </a>
+                <a href="#settings" class="nav-link-m3" data-tab="settings">
+                    <span class="material-icons-round">settings</span>
+                    <span>設定中心</span>
+                </a>
+            </div>
+            
+            <div class="text-center py-2 text-black-50 fs-8">
+                v2.1 • Material Design 3
+            </div>
+        </div>
+    </nav>
+
+    <!-- 2. Mobile Bottom Navigation Bar -->
+    <nav class="mobile-nav-bar">
+        <a href="#home" class="mobile-nav-link active" data-tab="home">
+            <div class="nav-icon-container">
+                <span class="material-icons-round">home</span>
+            </div>
+            <span>首頁</span>
+        </a>
+        <a href="#analytics" class="mobile-nav-link" data-tab="analytics">
+            <div class="nav-icon-container">
+                <span class="material-icons-round">insights</span>
+            </div>
+            <span>分析</span>
+        </a>
+        <a href="#finance" class="mobile-nav-link" data-tab="finance">
+            <div class="nav-icon-container">
+                <span class="material-icons-round">account_balance_wallet</span>
+            </div>
+            <span>總覽</span>
+        </a>
+        <a href="#history" class="mobile-nav-link" data-tab="history">
+            <div class="nav-icon-container">
+                <span class="material-icons-round">history</span>
+            </div>
+            <span>歷史</span>
+        </a>
+        <a href="#settings" class="mobile-nav-link" data-tab="settings">
+            <div class="nav-icon-container">
+                <span class="material-icons-round">settings</span>
+            </div>
+            <span>設定</span>
+        </a>
+    </nav>
+
+    <!-- 3. Main Content Container -->
+    <main class="main-content">
+        
+        <!-- PAGE 1: HOME TAB -->
+        <div id="home" class="tab-pane">
+            <div class="page-header-banner">
+                <div>
+                    <h2 class="h3 fw-bold mb-1">🏸 羽球社團當週報名與登記</h2>
+                    <p class="mb-0 text-white-50 fs-6">快速新增人員、登記打球人數、並自動平攤扣除額度</p>
+                </div>
+                <div class="d-none d-md-flex align-items-center justify-content-center p-3 bg-white-10 rounded-circle text-white">
+                    <span class="material-icons-round fs-1" style="opacity: 0.8;">edit_calendar</span>
+                </div>
+            </div>
+
+            <!-- Real-time Calculator Summary Card -->
+            <div class="card md-card bg-primary-container-soft border-0 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-primary-emphasis d-flex align-items-center gap-2 mb-3">
+                        <span class="material-icons-round">summarize</span>
+                        當週預算/報名即時估算
+                    </h5>
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3">
+                            <span class="text-secondary fs-7">出席總人數</span>
+                            <div class="fs-3 fw-bold text-dark"><span id="calc-total-people">0</span> 人</div>
+                            <span class="text-muted fs-8">(常規 <span id="calc-reg-count">0</span> / 臨時 <span id="calc-temp-count">0</span>)</span>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <span class="text-secondary fs-7">預估提供新球</span>
+                            <div class="fs-3 fw-bold text-dark"><span id="calc-balls-count">0</span> 顆</div>
+                            <span class="text-muted fs-8">(每 2 人提供 1 顆)</span>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <span class="text-secondary fs-7">常規應付分攤 (每人)</span>
+                            <div class="fs-3 fw-bold text-primary"><span id="calc-reg-fee">0</span> 元</div>
+                            <span class="text-muted fs-8">(臨打固定收取 $100)</span>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <span class="text-secondary fs-7">維運基金變動</span>
+                            <div class="fs-3 fw-bold" id="calc-fund-impact">+$0</div>
+                            <span class="text-muted fs-8">(總收 <span id="calc-total-collected">0</span> - 總支 <span id="calc-total-cost">0</span>)</span>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-3 border-top border-black-10 text-secondary fs-7">
+                        <span class="fw-bold">計算規則：</span>
+                        <span id="calc-formula-desc" class="font-monospace">無人出席</span>
+                    </div>
+                    <div class="mt-2 text-secondary fs-7">
+                        <span class="fw-bold">出席名單：</span>
+                        <span id="calc-names-overview" class="fw-medium">尚未選擇出席人員</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Left side: Activity Register Form -->
+                <div class="col-lg-8">
+                    <div class="card md-card mb-4">
+                        <div class="md-card-header d-flex align-items-center gap-2">
+                            <span class="material-icons-round text-primary">add_circle</span>
+                            登記今日打球活動並扣款
+                        </div>
+                        <div class="card-body md-card-body">
+                            <form action="/add_activity" method="post">
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input type="date" name="activity_date" class="form-control" id="activityDate" required>
+                                            <label for="activityDate">活動日期</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input type="number" name="court_fee" class="form-control" id="courtFee" value="0" min="0" required>
+                                            <label for="courtFee">當次場地費 ($)</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input type="number" name="ball_fee" class="form-control" id="ballFee" value="0" min="0" required>
+                                            <label for="ballFee">當次球錢 ($)</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label d-flex align-items-center gap-1 fw-bold text-secondary mb-3">
+                                        <span class="material-icons-round fs-5">people</span>
+                                        選擇當次出席人員 (可複選)
+                                    </label>
+                                    <div class="d-flex flex-wrap gap-2 attendee-chips-container">
+                                        {% for member in members %}
+                                        <div class="attendee-chip">
+                                            <input class="btn-check attendee-checkbox" type="checkbox" name="attendees" value="{{ member.id }}" id="m_{{ member.id }}" data-type="{{ member.member_type }}" data-name="{{ member.name }}" autocomplete="off">
+                                            <label class="btn btn-chip d-inline-flex align-items-center gap-1" for="m_{{ member.id }}">
+                                                <span class="material-icons-round chip-icon-unselected">add</span>
+                                                <span class="material-icons-round chip-icon-selected d-none">check</span>
+                                                <span>{{ member.name }}</span>
+                                                <span class="chip-badge">{{ '常' if member.member_type == 'regular' else '臨' }}</span>
+                                            </label>
+                                        </div>
+                                        {% else %}
+                                        <div class="w-100 text-center py-4 text-muted">
+                                            <span class="material-icons-round fs-2 mb-1 text-black-50">group_add</span>
+                                            <p class="mb-0 fs-7">請先在右側新增會員，才可在此登記出席</p>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-md-filled w-100 py-3" style="font-size: 1.1rem; border-radius: var(--radius-lg);">
+                                    <span class="material-icons-round">calculate</span>
+                                    結算並完成儲值扣款
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right side: Add New Member / Low Balance Warnings -->
+                <div class="col-lg-4">
+                    <!-- Add Member -->
+                    <div class="card md-card mb-4">
+                        <div class="md-card-header d-flex align-items-center gap-2">
+                            <span class="material-icons-round text-primary">person_add</span>
+                            快速新增人員
+                        </div>
+                        <div class="card-body md-card-body">
+                            <form action="/add_member" method="post">
+                                <div class="form-floating mb-3">
+                                    <input type="text" name="name" class="form-control" id="memberName" placeholder="姓名" required>
+                                    <label for="memberName">人員姓名</label>
+                                </div>
+                                <div class="form-floating mb-4">
+                                    <select name="member_type" class="form-select" id="memberType">
+                                        <option value="regular" selected>儲值會員 (常規)</option>
+                                        <option value="temporary">臨時會員 (臨打)</option>
+                                    </select>
+                                    <label for="memberType">人員屬性</label>
+                                </div>
+                                <button type="submit" class="btn btn-md-filled w-100">
+                                    <span class="material-icons-round">add</span>
+                                    新增至社團
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Low Balance warnings -->
+                    <div class="card md-card">
+                        <div class="md-card-header d-flex align-items-center gap-2 text-warning">
+                            <span class="material-icons-round">notifications_active</span>
+                            餘額警示通知
+                        </div>
+                        <div class="card-body p-0" style="max-height: 250px; overflow-y: auto;">
+                            <ul class="list-group list-group-flush">
+                                {% set warning_count = namespace(value=0) %}
+                                {% for member in members %}
+                                    {% if member.member_type == 'regular' and member.balance < settings.low_balance_threshold %}
+                                        {% set warning_count.value = warning_count.value + 1 %}
+                                        <li class="list-group-item d-flex align-items-center justify-content-between py-3 border-0 border-bottom">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="avatar-circle" style="background-color: var(--md-warning-container); color: var(--md-on-warning-container);">
+                                                    {{ member.name[0] }}
+                                                </div>
+                                                <div>
+                                                    <span class="fw-bold">{{ member.name }}</span>
+                                                    <span class="text-muted d-block fs-8">低於 ${{ settings.low_balance_threshold }}</span>
+                                                </div>
+                                            </div>
+                                            <span class="badge bg-warning-subtle text-warning rounded-pill px-2 py-1.5 fw-bold" style="font-family: monospace;">
+                                                ${{ member.balance }}
+                                            </span>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                                {% if warning_count.value == 0 %}
+                                <div class="text-center py-4 text-muted fs-7">
+                                    <span class="material-icons-round text-success mb-1">check_circle</span>
+                                    <p class="mb-0">目前所有人餘額皆十分充足！</p>
+                                </div>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 2: ANALYTICS TAB -->
+        <div id="analytics" class="tab-pane d-none">
+            <div class="page-header-banner">
+                <div>
+                    <h2 class="h3 fw-bold mb-1">📊 社團報名與費用數據分析</h2>
+                    <p class="mb-0 text-white-50 fs-6">視覺化圖表追蹤出席人數、費用變化與趨勢</p>
+                </div>
+                <div class="p-3 bg-white-10 rounded-circle text-white">
+                    <span class="material-icons-round fs-1" style="opacity: 0.8;">insights</span>
+                </div>
+            </div>
+
+            <!-- KPI Summary Boxes -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="card md-card border-0 bg-primary-container-soft">
+                        <div class="card-body p-4 d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-secondary fs-7">平均單次出席人數</span>
+                                <h3 class="display-6 fw-bold text-primary mt-1 mb-0" id="kpi-avg-people">0 人</h3>
+                            </div>
+                            <span class="material-icons-round text-primary fs-1 opacity-25">groups</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card md-card border-0 bg-secondary-container-soft">
+                        <div class="card-body p-4 d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-secondary fs-7">平均單次活動總支出</span>
+                                <h3 class="display-6 fw-bold text-secondary mt-1 mb-0" id="kpi-avg-cost">$0</h3>
+                            </div>
+                            <span class="material-icons-round text-secondary fs-1 opacity-25">payments</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card md-card border-0 bg-success-container-soft">
+                        <div class="card-body p-4 d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-secondary fs-7">累計活動場次</span>
+                                <h3 class="display-6 fw-bold text-success mt-1 mb-0">{{ activities|length }} 場</h3>
+                            </div>
+                            <span class="material-icons-round text-success fs-1 opacity-25">sports_tennis</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Container -->
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <div class="card md-card h-100">
+                        <div class="md-card-header d-flex align-items-center gap-2">
+                            <span class="material-icons-round text-primary">show_chart</span>
+                            歷史出席人數與費用趨勢
+                        </div>
+                        <div class="card-body md-card-body">
+                            <canvas id="trendChart" style="max-height: 320px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6 mb-4">
+                    <div class="card md-card h-100">
+                        <div class="md-card-header d-flex align-items-center gap-2">
+                            <span class="material-icons-round text-primary">bar_chart</span>
+                            月份與出席人數關係
+                        </div>
+                        <div class="card-body md-card-body">
+                            <canvas id="monthlyChart" style="max-height: 320px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 3: FINANCIAL SUMMARY TAB -->
+        <div id="finance" class="tab-pane d-none">
+            <div class="page-header-banner">
+                <div>
+                    <h2 class="h3 fw-bold mb-1">💰 社團費用與維運基金總覽</h2>
+                    <p class="mb-0 text-white-50 fs-6">監控社員總儲值金、維運費準備金、與歷屆支出損益</p>
+                </div>
+                <div class="p-3 bg-white-10 rounded-circle text-white">
+                    <span class="material-icons-round fs-1" style="opacity: 0.8;">account_balance_wallet</span>
+                </div>
+            </div>
+
+            <!-- Complex calculations in Jinja -->
+            {% set total_member_bal = namespace(value=0) %}
+            {% set positive_bal = namespace(value=0) %}
+            {% set negative_bal = namespace(value=0) %}
+            {% for m in members %}
+                {% if m.member_type == 'regular' %}
+                    {% set total_member_bal.value = total_member_bal.value + m.balance %}
+                    {% if m.balance >= 0 %}
+                        {% set positive_bal.value = positive_bal.value + m.balance %}
+                    {% else %}
+                        {% set negative_bal.value = negative_bal.value + m.balance %}
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+
+            {% set total_maintenance_fund = namespace(value=0) %}
+            {% set total_court_sum = namespace(value=0) %}
+            {% set total_ball_sum = namespace(value=0) %}
+            {% for act in activities %}
+                {% set total_court_sum.value = total_court_sum.value + act.court_fee %}
+                {% set total_ball_sum.value = total_ball_sum.value + act.ball_fee %}
+                {% set act_deductions = namespace(value=0) %}
+                {% for r in act.records %}
+                    {% set act_deductions.value = act_deductions.value + r.deducted_amount %}
+                {% endfor %}
+                {% set total_maintenance_fund.value = total_maintenance_fund.value + (act_deductions.value - act.court_fee - act.ball_fee) %}
+            {% endfor %}
+
+            {% set overall_surplus = total_maintenance_fund.value %}
+
+            <!-- Financial Cards Grid -->
+            <div class="row g-4 mb-5">
+                <!-- 1. Maintenance Fund Balance -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="card md-card border-0 bg-success-container-soft h-100">
+                        <div class="card-body p-4 d-flex flex-column justify-content-between">
+                            <div>
+                                <span class="text-secondary-emphasis fw-bold text-uppercase fs-8">維運基金餘額 (準備金)</span>
+                                <h2 class="display-6 fw-bold mt-2 mb-0 text-success">${{ total_maintenance_fund.value }}</h2>
+                                <p class="text-muted fs-8 mt-2 mb-0">當週多餘盈餘或臨打差額的累積金，用來補助人數少時的超額費用。</p>
+                            </div>
+                            <div class="align-self-end mt-3 p-2 bg-success-container text-success rounded-circle">
+                                <span class="material-icons-round fs-4">account_balance</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Stored Balances -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="card md-card border-0 bg-primary-container-soft h-100">
+                        <div class="card-body p-4 d-flex flex-column justify-content-between">
+                            <div>
+                                <span class="text-secondary-emphasis fw-bold text-uppercase fs-8">社員儲值金總額</span>
+                                <h2 class="display-6 fw-bold mt-2 mb-0 text-primary">${{ total_member_bal.value }}</h2>
+                                <div class="text-muted fs-8 mt-2 mb-0">
+                                    <span>足額儲值：+${{ positive_bal.value }}</span><br>
+                                    <span class="text-danger">透支總額：-${{ negative_bal.value|abs }}</span>
+                                </div>
+                            </div>
+                            <div class="align-self-end mt-3 p-2 bg-primary-container text-primary rounded-circle">
+                                <span class="material-icons-round fs-4">savings</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Total Court Sum -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="card md-card border-0 bg-secondary-container-soft h-100">
+                        <div class="card-body p-4 d-flex flex-column justify-content-between">
+                            <div>
+                                <span class="text-secondary-emphasis fw-bold text-uppercase fs-8">累計場地費支出</span>
+                                <h2 class="display-6 fw-bold mt-2 mb-0 text-secondary">${{ total_court_sum.value }}</h2>
+                                <p class="text-muted fs-8 mt-2 mb-0">羽球社團成立以來，租用場地累計支出的費用。</p>
+                            </div>
+                            <div class="align-self-end mt-3 p-2 bg-secondary-container text-secondary rounded-circle">
+                                <span class="material-icons-round fs-4">stadium</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Total Ball Sum -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="card md-card border-0 bg-warning-container-soft h-100">
+                        <div class="card-body p-4 d-flex flex-column justify-content-between">
+                            <div>
+                                <span class="text-secondary-emphasis fw-bold text-uppercase fs-8">累計球錢費用支出</span>
+                                <h2 class="display-6 fw-bold mt-2 mb-0 text-warning">${{ total_ball_sum.value }}</h2>
+                                <p class="text-muted fs-8 mt-2 mb-0">購買羽球之累計費用 (Victor 銀劍級或同級)。</p>
+                            </div>
+                            <div class="align-self-end mt-3 p-2 bg-warning-container text-warning rounded-circle">
+                                <span class="material-icons-round fs-4">sports_tennis</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Members list table inside Financial Overview -->
+            <div class="card md-card">
+                <div class="md-card-header d-flex align-items-center gap-2">
+                    <span class="material-icons-round text-primary">groups</span>
+                    社團成員餘額與狀態對帳單
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table md-table md-table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>姓名</th>
+                                    <th>會員類型</th>
+                                    <th>目前餘額</th>
+                                    <th>狀態說明</th>
+                                    <th>快速儲值作業 (單位: 100)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for member in members %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="avatar-circle">
+                                                {{ member.name[0] }}
+                                            </div>
+                                            <span class="fw-bold">{{ member.name }}</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if member.member_type == 'regular' %}
+                                        <span class="badge bg-teal-subtle text-teal rounded-pill px-2.5 py-1.5" style="font-weight: 600;">常規會員 (儲值)</span>
+                                        {% else %}
+                                        <span class="badge bg-orange-subtle text-orange rounded-pill px-2.5 py-1.5" style="font-weight: 600;">臨時會員 (臨打)</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if member.balance < 0 %}
+                                        <span class="badge bg-danger-subtle text-danger d-inline-flex align-items-center gap-1 px-2.5 py-1.5 rounded-pill" style="font-weight: 600;">
+                                            <span class="material-icons-round fs-6">warning_amber</span>
+                                            ${{ member.balance }}
+                                        </span>
+                                        {% elif member.balance < settings.low_balance_threshold %}
+                                        <span class="badge bg-warning-subtle text-warning d-inline-flex align-items-center gap-1 px-2.5 py-1.5 rounded-pill" style="font-weight: 600;">
+                                            <span class="material-icons-round fs-6">error_outline</span>
+                                            ${{ member.balance }}
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-success-subtle text-success d-inline-flex align-items-center gap-1 px-2.5 py-1.5 rounded-pill" style="font-weight: 600;">
+                                            <span class="material-icons-round fs-6">payments</span>
+                                            ${{ member.balance }}
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if member.member_type == 'temporary' %}
+                                        <span class="text-muted fs-7">臨打單次計費 $100 元，不適用儲值機制。</span>
+                                        {% elif member.balance < 0 %}
+                                        <span class="text-danger fs-7 fw-bold">已透支欠款！請即刻完成補儲值。</span>
+                                        {% elif member.balance < settings.low_balance_threshold %}
+                                        <span class="text-warning fs-7 fw-bold">餘額低於警示值，建議儲值 500 或 1000 元。</span>
+                                        {% else %}
+                                        <span class="text-success fs-7">餘額相當充足，良好。</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if member.member_type == 'regular' %}
+                                        <form action="/recharge" method="post" class="d-flex gap-1 recharge-form align-items-center">
+                                            <input type="hidden" name="member_id" value="{{ member.id }}">
+                                            <div class="input-group">
+                                                <span class="input-group-text">$</span>
+                                                <input type="number" name="amount" class="form-control" step="100" min="100" placeholder="金額" required>
+                                                <button type="submit" class="btn btn-md-tonal">儲值</button>
+                                            </div>
+                                        </form>
+                                        {% else %}
+                                        <span class="text-muted fs-8">不需儲值</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-5 text-muted">
+                                        <span class="material-icons-round fs-1 text-black-50 mb-1">people_outline</span>
+                                        <p class="mb-0">尚無任何社團人員</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 4: HISTORICAL FEE RECORDS TAB -->
+        <div id="history" class="tab-pane d-none">
+            <div class="page-header-banner">
+                <div>
+                    <h2 class="h3 fw-bold mb-1">📅 歷史費用清冊與扣款明細</h2>
+                    <p class="mb-0 text-white-50 fs-6">查詢每週出席名單、場地費、球錢支出與維運基金補助明細</p>
+                </div>
+                <div class="p-3 bg-white-10 rounded-circle text-white">
+                    <span class="material-icons-round fs-1" style="opacity: 0.8;">history</span>
+                </div>
+            </div>
+
+            <!-- Historical activities card -->
+            <div class="card md-card mt-2">
+                <div class="md-card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="material-icons-round text-primary">history</span>
+                        歷屆打球扣款與對帳總帳目
+                    </div>
+                    <a href="/export_excel" class="btn btn-md-tonal btn-sm d-inline-flex align-items-center gap-1.5 px-3 py-2 text-decoration-none">
+                        <span class="material-icons-round fs-5">file_download</span>
+                        匯出 Excel 備份保存
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table md-table md-table-hover">
+                            <thead>
+                                <tr>
+                                    <th style="width: 12%;">活動日期</th>
+                                    <th style="width: 15%;">總費用</th>
+                                    <th style="width: 10%;">出席人數</th>
+                                    <th style="width: 20%;">當期維運基金異動</th>
+                                    <th style="width: 43%;">出席名冊與實扣扣款明細</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for act in activities %}
+                                    {% set act_deductions_sum = namespace(value=0) %}
+                                    {% for r in act.records %}{% set act_deductions_sum.value = act_deductions_sum.value + r.deducted_amount %}{% endfor %}
+                                    {% set single_surplus = act_deductions_sum.value - act.court_fee - act.ball_fee %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-1 fw-bold text-dark">
+                                            <span class="material-icons-round text-secondary fs-6">calendar_today</span>
+                                            {{ act.activity_date }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-primary-emphasis">${{ act.court_fee + act.ball_fee }}</span>
+                                        <span class="text-muted d-block" style="font-size: 0.72rem;">(場地: ${{ act.court_fee }} + 球錢: ${{ act.ball_fee }})</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill px-3 py-1.5">
+                                            {{ act.total_people }} 人
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if single_surplus >= 0 %}
+                                        <span class="badge bg-success-subtle text-success d-inline-flex align-items-center gap-1 px-2.5 py-1.5 rounded-pill" style="font-weight: 600;">
+                                            <span class="material-icons-round fs-6">add_circle_outline</span>
+                                            +${{ single_surplus }} (挹注)
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-danger-subtle text-danger d-inline-flex align-items-center gap-1 px-2.5 py-1.5 rounded-pill" style="font-weight: 600;">
+                                            <span class="material-icons-round fs-6">remove_circle_outline</span>
+                                            -${{ single_surplus|abs }} (補助)
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            {% for record in act.records %}
+                                            <span class="badge bg-light text-dark border d-inline-flex align-items-center gap-1 py-1.5 px-2.5 rounded-pill" style="font-size: 0.8rem; font-weight: normal;">
+                                                <span class="material-icons-round text-secondary" style="font-size: 0.9rem;">person</span>
+                                                <span class="text-dark fw-medium">{{ record.member.name }}</span>
+                                                <span class="text-danger fw-bold" style="font-family: monospace;">-${{ record.deducted_amount }}</span>
+                                            </span>
+                                            {% endfor %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-5 text-muted">
+                                        <div class="py-4">
+                                            <span class="material-icons-round fs-1 mb-2 text-black-50">query_builder</span>
+                                            <p class="mb-0">尚無歷史活動紀錄</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 5: SETTINGS CENTER TAB -->
+        <div id="settings" class="tab-pane d-none">
+            <div class="page-header-banner">
+                <div>
+                    <h2 class="h3 fw-bold mb-1">⚙️ 羽球社團收費標準設定中心</h2>
+                    <p class="mb-0 text-white-50 fs-6">自訂場地費、維運費、每顆球費，費用變更將不影響歷史已扣款資料</p>
+                </div>
+                <div class="p-3 bg-white-10 rounded-circle text-white">
+                    <span class="material-icons-round fs-1" style="opacity: 0.8;">settings</span>
+                </div>
+            </div>
+
+            <!-- Settings input box -->
+            <div class="row">
+                <div class="col-lg-7">
+                    <div class="card md-card">
+                        <div class="md-card-header d-flex align-items-center gap-2">
+                            <span class="material-icons-round text-primary">tune</span>
+                            常規收費標準設定
+                        </div>
+                        <div class="card-body md-card-body">
+                            <form action="/update_settings" method="post">
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <input type="number" name="default_court_fee" class="form-control" id="set_court_fee" value="{{ settings.default_court_fee }}" required>
+                                            <label for="set_court_fee">預設單次場地費 ($)</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <input type="number" name="maintenance_fee" class="form-control" id="set_maint_fee" value="{{ settings.maintenance_fee }}" required>
+                                            <label for="set_maint_fee">每次出席自付維運費 ($)</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <input type="number" name="ball_price_per_tube" class="form-control" id="set_ball_tube" value="{{ settings.ball_price_per_tube }}" required>
+                                            <label for="set_ball_tube">每桶羽球費用 ($)</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <input type="number" name="balls_per_tube" class="form-control" id="set_ball_count" value="{{ settings.balls_per_tube }}" required>
+                                            <label for="set_ball_count">每桶羽球顆數 (顆)</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <input type="number" name="max_fee_cap" class="form-control" id="set_max_cap" value="{{ settings.max_fee_cap }}" required>
+                                            <label for="set_max_cap">儲值會員單次扣款上限 ($)</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <input type="number" name="temp_member_fee" class="form-control" id="set_temp_fee" value="{{ settings.temp_member_fee }}" required>
+                                            <label for="set_temp_fee">臨時人員單次臨打費用 ($)</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <input type="number" name="low_balance_threshold" class="form-control" id="set_low_bal" value="{{ settings.low_balance_threshold }}" required>
+                                            <label for="set_low_bal">餘額警示最低水位 ($)</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-md-filled py-3 w-100">
+                                    <span class="material-icons-round">save</span>
+                                    儲存並套用新標準
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right side: Rules Description Card -->
+                <div class="col-lg-5">
+                    <div class="card md-card bg-secondary-container-soft border-0">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold text-secondary-emphasis d-flex align-items-center gap-2 mb-3">
+                                <span class="material-icons-round">rule</span>
+                                羽球社團收費與補助規則
+                            </h5>
+                            <div class="fs-7 text-secondary-emphasis" style="line-height: 1.8;">
+                                <p class="mb-2"><strong>1. 儲值規則</strong>：一次以一千或五百為單位儲值，餘額低於 <strong>${{ settings.low_balance_threshold }}</strong> 元時即觸發通知儲值，款項作為租借場地與購買羽球的社團周轉金。</p>
+                                <p class="mb-2"><strong>2. 買球規則</strong>：當次打球提供球數為 <strong>出席人數 ÷ 2 無條件捨去</strong>。採用 Victor 銀劍級或同級球 (當前設定一桶 ${{ settings.ball_price_per_tube }} 元共 {{ settings.balls_per_tube }} 顆，單顆約為 <strong>${{ (settings.ball_price_per_tube / settings.balls_per_tube)|int }}</strong> 元)。</p>
+                                <p class="mb-2"><strong>3. 出席分攤公式</strong>：當次常規會員實扣金額 = <strong>((場地費 + 羽球費) ÷ 出席總人數) + 維運費 ${{ settings.maintenance_fee }}</strong>，單次實扣最高上限為 <strong>${{ settings.max_fee_cap }}</strong> 元 (超額由維運金補助)。</p>
+                                <p class="mb-2"><strong>4. 維運費補助機制</strong>：當遇到當週人數意外的少時，為防止常規成員負擔過重，會自動啟用維運金餘額來對當週費用進行補助差額。</p>
+                                <p class="mb-0"><strong>5. 臨打收費機制</strong>：非儲值會員屬臨打，當次固定扣款 <strong>${{ settings.temp_member_fee }}</strong> 元。當次收取的 $100 與常規平均後，多出來的部分將會自動挹注於維運金中。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // 1. Tab Navigation System
+        function switchTab(tabId) {
+            // Hide all tab panes
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('d-none'));
+            // Show active tab pane
+            const activePane = document.getElementById(tabId);
+            if (activePane) activePane.classList.remove('d-none');
+            
+            // Update desktop sidebar nav links
+            document.querySelectorAll('.nav-link-m3').forEach(el => {
+                if (el.getAttribute('data-tab') === tabId) {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+            
+            // Update mobile bottom nav links
+            document.querySelectorAll('.mobile-nav-link').forEach(el => {
+                if (el.getAttribute('data-tab') === tabId) {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+
+            // Trigger chart resize if switching to analytics tab
+            if (tabId === 'analytics' && window.trendChartObj) {
+                window.trendChartObj.resize();
+                window.monthlyChartObj.resize();
+            }
+        }
+
+        // Listen for hash changes
+        window.addEventListener('hashchange', () => {
+            const hash = window.location.hash.replace('#', '') || 'home';
+            switchTab(hash);
+        });
+
+        // 2. Real-time Fee Calculator Engine (Jinja to JS config injection)
+        const settings = {
+            default_court_fee: parseInt('{{ settings.default_court_fee }}'),
+            ball_price_per_tube: parseInt('{{ settings.ball_price_per_tube }}'),
+            balls_per_tube: parseInt('{{ settings.balls_per_tube }}'),
+            maintenance_fee: parseInt('{{ settings.maintenance_fee }}'),
+            max_fee_cap: parseInt('{{ settings.max_fee_cap }}'),
+            temp_member_fee: parseInt('{{ settings.temp_member_fee }}'),
+            low_balance_threshold: parseInt('{{ settings.low_balance_threshold }}')
+        };
+
+        function updateCalculations() {
+            const courtFeeInput = document.getElementById('courtFee');
+            const ballFeeInput = document.getElementById('ballFee');
+            
+            let courtFee = parseInt(courtFeeInput.value) || 0;
+            
+            // Count attendees and types
+            const checkboxes = document.querySelectorAll('.attendee-checkbox:checked');
+            const totalPeople = checkboxes.length;
+            
+            let regCount = 0;
+            let tempCount = 0;
+            let attendeeNames = [];
+            
+            checkboxes.forEach(cb => {
+                const memberType = cb.getAttribute('data-type');
+                const memberName = cb.getAttribute('data-name');
+                attendeeNames.push(memberName);
+                if (memberType === 'regular') {
+                    regCount++;
+                } else {
+                    tempCount++;
+                }
+            });
+            
+            // Rule 2: auto calculate ball count (totalPeople // 2 rounded down)
+            const ballsCount = Math.floor(totalPeople / 2);
+            const unitBallPrice = settings.ball_price_per_tube / settings.balls_per_tube;
+            const calculatedBallFee = ballsCount * unitBallPrice;
+            
+            // Update ball fee input value (allow user to override, but auto-set it)
+            if (document.activeElement !== ballFeeInput) {
+                ballFeeInput.value = calculatedBallFee;
+            }
+            const ballFee = parseInt(ballFeeInput.value) || 0;
+            
+            const totalCost = courtFee + ballFee;
+            
+            // Rule 3: share calculation
+            let regFee = 0;
+            let totalCollected = 0;
+            let formulaStr = "尚未選擇出席人員";
+            
+            if (totalPeople > 0) {
+                const calculatedRegFee = Math.floor(totalCost / totalPeople) + settings.maintenance_fee;
+                regFee = Math.min(calculatedRegFee, settings.max_fee_cap);
+                formulaStr = `((場地費 $${courtFee} + 球錢 $${ballFee}) ÷ ${totalPeople} 人) + 維運費 $${settings.maintenance_fee} = $${calculatedRegFee} (上限 $${settings.max_fee_cap}) -> 常規實扣 $${regFee}`;
+                
+                totalCollected = (regCount * regFee) + (tempCount * settings.temp_member_fee);
+            }
+            
+            const surplusDeficit = totalCollected - totalCost;
+            
+            // Update UI elements
+            document.getElementById('calc-total-people').innerText = totalPeople;
+            document.getElementById('calc-reg-count').innerText = regCount;
+            document.getElementById('calc-temp-count').innerText = tempCount;
+            document.getElementById('calc-balls-count').innerText = ballsCount;
+            document.getElementById('calc-total-cost').innerText = totalCost;
+            document.getElementById('calc-reg-fee').innerText = regFee;
+            document.getElementById('calc-total-collected').innerText = totalCollected;
+            
+            const fundImpactEl = document.getElementById('calc-fund-impact');
+            if (surplusDeficit >= 0) {
+                fundImpactEl.className = "fs-3 fw-bold text-success";
+                fundImpactEl.innerText = `+$${surplusDeficit}`;
+            } else {
+                fundImpactEl.className = "fs-3 fw-bold text-danger";
+                fundImpactEl.innerText = `-$${Math.abs(surplusDeficit)}`;
+            }
+            
+            document.getElementById('calc-formula-desc').innerText = formulaStr;
+            document.getElementById('calc-names-overview').innerText = totalPeople > 0 ? attendeeNames.join('、') : "尚未選擇出席人員";
+        }
+
+        // 3. Page Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initial Tab Selection based on Hash
+            const hash = window.location.hash.replace('#', '') || 'home';
+            switchTab(hash);
+
+            // Setup date defaults
+            const dateInput = document.getElementById('activityDate');
+            if (dateInput && !dateInput.value) {
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.value = today;
+            }
+
+            // Hook up event listeners for inputs
+            document.querySelectorAll('.attendee-checkbox').forEach(cb => {
+                cb.addEventListener('change', updateCalculations);
+            });
+            document.getElementById('courtFee').addEventListener('input', updateCalculations);
+            document.getElementById('ballFee').addEventListener('input', updateCalculations);
+            
+            // Initialize default court fee
+            const courtFeeInput = document.getElementById('courtFee');
+            if (courtFeeInput && (!courtFeeInput.value || courtFeeInput.value === '0')) {
+                courtFeeInput.value = settings.default_court_fee;
+            }
+            
+            updateCalculations();
+
+            // 4. Chart.js Graphs Setup
+            // Load and parse dynamic Jinja lists into JS lists
+            const activityDates = [{% for act in activities|reverse %}"{{ act.activity_date }}"{% if not loop.last %},{% endif %}{% endfor %}];
+            const attendanceCounts = [{% for act in activities|reverse %}{{ act.total_people }}{% if not loop.last %},{% endif %}{% endfor %}];
+            const totalCosts = [{% for act in activities|reverse %}{{ act.court_fee + act.ball_fee }}{% if not loop.last %},{% endif %}{% endfor %}];
+            
+            // Compute KPI Box Values
+            if (attendanceCounts.length > 0) {
+                const totalPeopleSum = attendanceCounts.reduce((a, b) => a + b, 0);
+                const avgPeople = (totalPeopleSum / attendanceCounts.length).toFixed(1);
+                document.getElementById('kpi-avg-people').innerText = `${avgPeople} 人`;
+                
+                const totalCostSum = totalCosts.reduce((a, b) => a + b, 0);
+                const avgCost = Math.floor(totalCostSum / totalCosts.length);
+                document.getElementById('kpi-avg-cost').innerText = `$${avgCost}`;
+            }
+
+            // Chart 1: Line chart for trends
+            const trendCtx = document.getElementById('trendChart').getContext('2d');
+            window.trendChartObj = new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: activityDates,
+                    datasets: [
+                        {
+                            label: '出席人數 (人)',
+                            data: attendanceCounts,
+                            borderColor: '#006a60',
+                            backgroundColor: 'rgba(0, 106, 96, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.3,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: '單次總費用 (元)',
+                            data: totalCosts,
+                            borderColor: '#4a635f',
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.1,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: { display: true, text: '人數 (人)' },
+                            grid: { drawOnChartArea: false }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: { display: true, text: '費用 ($)' },
+                            grid: { drawOnChartArea: true }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Grouping by Month for monthly metrics
+            const monthlyData = {};
+            activityDates.forEach((dateStr, idx) => {
+                const month = dateStr.substring(0, 7); // "YYYY-MM"
+                if (!monthlyData[month]) {
+                    monthlyData[month] = { count: 0, attendees: 0 };
+                }
+                monthlyData[month].count++;
+                monthlyData[month].attendees += attendanceCounts[idx];
+            });
+
+            const months = Object.keys(monthlyData).sort();
+            const monthlyAvgAttendance = months.map(m => (monthlyData[m].attendees / monthlyData[m].count).toFixed(1));
+
+            const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+            window.monthlyChartObj = new Chart(monthlyCtx, {
+                type: 'bar',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: '月平均單次出席人數 (人)',
+                        data: monthlyAvgAttendance,
+                        backgroundColor: '#a3f4e5',
+                        borderColor: '#006a60',
+                        borderWidth: 1.5,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: '人數 (人)' }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

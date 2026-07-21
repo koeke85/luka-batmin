@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="fw-bold mb-4">💰 費用總覽</h2>
+    
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card md-card">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="p-2 bg-success-container rounded-circle text-success">
+                            <span class="material-icons-round">savings</span>
+                        </div>
+                        <span class="text-muted fw-medium">維運金目前總額</span>
+                    </div>
+                    <h2 class="fw-bold mb-0 text-success">${{ "{:,.0f}".format(op_fund_balance) }}</h2>
+                    <p class="text-muted fs-7 mt-2">社團維運基金目前結餘</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card md-card">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="p-2 bg-primary-container rounded-circle text-primary">
+                            <span class="material-icons-round">location_on</span>
+                        </div>
+                        <span class="text-muted fw-medium">場地費總額</span>
+                    </div>
+                    <h2 class="fw-bold mb-0">${{ "{:,.0f}".format(total_court_exp) }}</h2>
+                    <p class="text-muted fs-7 mt-2">歷史所有活動之場地費用累計</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card md-card">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="p-2 bg-warning-container rounded-circle text-warning">
+                            <span class="material-icons-round">account_balance</span>
+                        </div>
+                        <span class="text-muted fw-medium">總費用收入總額</span>
+                    </div>
+                    <h2 class="fw-bold mb-0">${{ "{:,.0f}".format(total_fee_income) }}</h2>
+                    <p class="text-muted fs-7 mt-2">維運金 + 場地費之合計</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
