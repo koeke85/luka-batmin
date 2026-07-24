@@ -275,7 +275,8 @@ def read_history(request: Request, user: str = Depends(require_auth), db: Sessio
         net_surplus = total_revenue - total_expense
         cumulative_surplus += net_surplus
         
-        calculated_reg_fee = int((act.court_fee + act.ball_fee) / act.total_people) + maintenance_fee
+        divisor = act.total_people if act.total_people else 1
+        calculated_reg_fee = int((act.court_fee + act.ball_fee) / divisor) + maintenance_fee
         reg_fee = min(calculated_reg_fee, max_fee_cap)
         
         history_data.append({
@@ -284,14 +285,25 @@ def read_history(request: Request, user: str = Depends(require_auth), db: Sessio
             "total_revenue": total_revenue,
             "net_surplus": net_surplus,
             "cumulative_surplus": cumulative_surplus,
-            "formula": f"((場{act.court_fee}+球{act.ball_fee})/{act.total_people})+{maintenance_fee}={calculated_reg_fee}, 取 min={reg_fee}",
+            "formula": f"((場{act.court_fee}+球{act.ball_fee})/{act.total_people or 1})+{maintenance_fee}={calculated_reg_fee}, 取 min={reg_fee}",
             "is_capped": calculated_reg_fee > max_fee_cap
         })
         
+    # group by year-month (newest first)
+    from collections import OrderedDict
+    grouped = OrderedDict()
+    for item in reversed(history_data):
+        ym = item["act"].activity_date.strftime("%Y-%m")
+        if ym not in grouped:
+            grouped[ym] = {"list": [], "total_net": 0, "count": 0}
+        grouped[ym]["list"].append(item)
+        grouped[ym]["total_net"] += item["net_surplus"]
+        grouped[ym]["count"] += 1
+
     return templates.TemplateResponse(
         request=request,
         name="history.html",
-        context={"history_data": reversed(history_data)}
+        context={"history_data": reversed(history_data), "grouped": grouped}
     )
 
 @app.get("/settings")
@@ -900,106 +912,120 @@ def export_excel(user: str = Depends(require_auth), db: Session = Depends(get_db
     thin_side = Side(border_style="thin", color="D9D9D9")
     thin_border = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
     
-    # --- 工作表 1：歷史活動紀錄 ---
-    ws_act = wb.active
-    ws_act.title = "歷史活動紀錄"
-    
-    # 設定欄位標題
-    headers_act = ["活動ID", "活動日期", "場地費", "球錢", "總費用", "出席人數", "分攤計算方式(說明)", "姓名", "會員類型", "扣款金額", "扣款後餘額"]
-    ws_act.append(headers_act)
-    
     # 讀取動態設定值
     maintenance_fee = int(get_setting(db, "maintenance_fee", "10"))
     max_fee_cap = int(get_setting(db, "max_fee_cap", "100"))
 
-    # 寫入活動資料
-    for act in activities:
-        # 計算公式說明
-        calculated_reg_fee = int((act.court_fee + act.ball_fee) / act.total_people) + maintenance_fee
-        reg_fee = min(calculated_reg_fee, max_fee_cap)
-        formula_desc = f"((場{act.court_fee}+球{act.ball_fee})/{act.total_people})+{maintenance_fee}={calculated_reg_fee}, 取 min={reg_fee}"
-
-        for record in act.records:
-            member = record.member
-            mem_type_str = "常規" if member else "未知"
-            if member:
-                mem_type_str = "常規" if member.member_type == "regular" else "臨時"
-                mem_name = member.name
-                mem_balance = member.balance
-            else:
-                mem_name = "未知"
-                mem_balance = 0
-            
-            row_data = [
-                act.id,
-                act.activity_date.strftime("%Y-%m-%d") if act.activity_date else "",
-                act.court_fee,
-                act.ball_fee,
-                act.court_fee + act.ball_fee,
-                act.total_people,
-                formula_desc,
-                mem_name,
-                mem_type_str,
-                record.deducted_amount,
-                mem_balance
-            ]
-            ws_act.append(row_data)
-        
-    # --- 工作表 2：會員名單與餘額 ---
-    ws_mem = wb.create_sheet(title="會員名單與餘額")
+    # --- 工作表 1：會員名單與餘額 ---
+    ws_mem = wb.active
+    ws_mem.title = "會員名單與餘額"
     headers_mem = ["會員ID", "姓名", "會員類型", "目前儲值餘額"]
     ws_mem.append(headers_mem)
     
     for member in members:
         mem_type_str = "常規會員" if member.member_type == "regular" else "臨時會員"
-        row_data = [
-            member.id,
-            member.name,
-            mem_type_str,
-            member.balance
-        ]
-        ws_mem.append(row_data)
-        
-    # --- 美化兩個工作表 (樣式、列高、自動欄寬) ---
-    for ws in [ws_act, ws_mem]:
-        # 標題列美化
+        ws_mem.append([member.id, member.name, mem_type_str, member.balance])
+
+    # --- 其餘工作表：每個活動一頁 ---
+    seen_dates = {}
+    for act in activities:
+        base = act.activity_date.strftime("%Y-%m-%d") if act.activity_date else f"act{act.id}"
+        if base in seen_dates:
+            seen_dates[base] += 1
+            date_str = f"{base}_{seen_dates[base]}"
+        else:
+            seen_dates[base] = 1
+            date_str = base
+        ws = wb.create_sheet(title=date_str)
+
+        # Header row with summary info
+        ws.append(["活動日期", date_str, "場地費", act.court_fee, "球錢", act.ball_fee, "總費用", act.court_fee + act.ball_fee, "出席人數", act.total_people])
+        ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=10)
+        ws["A1"] = f"活動日期：{date_str}"
+        ws["A1"].font = Font(name="Calibri", size=12, bold=True, color="006A60")
         ws.row_dimensions[1].height = 28
-        for cell in ws[1]:
+
+        # formula description row
+        divisor = act.total_people if act.total_people else 1
+        calculated_reg_fee = int((act.court_fee + act.ball_fee) / divisor) + maintenance_fee
+        reg_fee = min(calculated_reg_fee, max_fee_cap)
+        formula_desc = f"分攤公式：((場地{act.court_fee}+球{act.ball_fee})/{act.total_people or 1})+{maintenance_fee}={calculated_reg_fee}, 取 min={reg_fee}"
+        ws.append([formula_desc])
+        ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=10)
+        ws["A2"].font = Font(name="Calibri", size=10, italic=True, color="666666")
+        ws.row_dimensions[2].height = 22
+
+        # Column headers (data table)
+        ws.append(["姓名", "會員類型", "扣款金額", "扣款後餘額"])
+        for cell in ws[3]:
             cell.font = header_font
             cell.fill = header_fill
             cell.alignment = center_align
             cell.border = thin_border
-            
-        # 資料列美化
-        for row in range(2, ws.max_row + 1):
+        ws.row_dimensions[3].height = 26
+
+        # Data rows
+        for record in act.records:
+            member = record.member
+            if member:
+                mem_type = "常規" if member.member_type == "regular" else "臨時"
+                ws.append([member.name, mem_type, record.deducted_amount, member.balance])
+            else:
+                ws.append(["未知", "未知", record.deducted_amount, 0])
+
+        # Style data rows
+        for row in range(4, ws.max_row + 1):
             ws.row_dimensions[row].height = 22
             for col in range(1, ws.max_column + 1):
                 cell = ws.cell(row=row, column=col)
                 cell.border = thin_border
                 cell.font = Font(name="Calibri", size=10)
-                
-                # 自動判斷靠左或靠右、置中
                 if isinstance(cell.value, (int, float)):
                     cell.alignment = right_align
-                    # 若為金額，設定格式化
-                    if ws.cell(row=1, column=col).value in ["場地費", "球錢", "總費用", "目前儲值餘額", "扣款金額", "扣款後餘額"]:
+                    if ws.cell(row=3, column=col).value in ["扣款金額", "扣款後餘額"]:
                         cell.number_format = '"$"#,##0'
-                elif col == 2 and ws.title == "歷史活動紀錄": # 日期
-                    cell.alignment = center_align
                 else:
                     cell.alignment = left_align
-                    
-        # 自動調整欄寬
-        for col in ws.columns:
+
+        # Auto-width
+        for col_letter in ["A", "B", "C", "D"]:
             max_len = 0
-            col_letter = openpyxl.utils.get_column_letter(col[0].column)
-            for cell in col:
+            for row_num in range(1, ws.max_row + 1):
+                cell = ws[f"{col_letter}{row_num}"]
                 val_str = str(cell.value or '')
-                # 中文字元長度計為 2
                 cell_len = sum(2 if ord(char) > 127 else 1 for char in val_str)
                 if cell_len > max_len:
                     max_len = cell_len
-            ws.column_dimensions[col_letter].width = max(max_len + 4, 10)
+            ws.column_dimensions[col_letter].width = max(max_len + 4, 12)
+
+    # --- 美化會員工作表 ---
+    for cell in ws_mem[1]:
+        cell.font = header_font
+        cell.fill = header_fill
+        cell.alignment = center_align
+        cell.border = thin_border
+    ws_mem.row_dimensions[1].height = 28
+    for row in range(2, ws_mem.max_row + 1):
+        ws_mem.row_dimensions[row].height = 22
+        for col in range(1, ws_mem.max_column + 1):
+            cell = ws_mem.cell(row=row, column=col)
+            cell.border = thin_border
+            cell.font = Font(name="Calibri", size=10)
+            if isinstance(cell.value, (int, float)):
+                cell.alignment = right_align
+                if ws_mem.cell(row=1, column=col).value == "目前儲值餘額":
+                    cell.number_format = '"$"#,##0'
+            else:
+                cell.alignment = left_align
+    for col in ws_mem.columns:
+        max_len = 0
+        col_letter = openpyxl.utils.get_column_letter(col[0].column)
+        for cell in col:
+            val_str = str(cell.value or '')
+            cell_len = sum(2 if ord(char) > 127 else 1 for char in val_str)
+            if cell_len > max_len:
+                max_len = cell_len
+        ws_mem.column_dimensions[col_letter].width = max(max_len + 4, 10)
             
     # 3. 儲存至 memory 串流
     file_stream = io.BytesIO()

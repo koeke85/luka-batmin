@@ -317,11 +317,19 @@
         }
 
         /* ===== AVATAR ===== */
+        .avatar-wrapper { position:relative; width:40px; height:40px; flex-shrink:0; }
         .avatar {
             width: 40px; height: 40px;
             border-radius: 50%;
             flex-shrink: 0;
             object-fit: cover;
+        }
+        .avatar-fallback {
+            display:none; width:40px; height:40px; border-radius:50%;
+            background:var(--primary-light); color:var(--primary);
+            align-items:center; justify-content:center;
+            font-weight:700; font-size:0.9rem;
+            position:absolute; inset:0;
         }
 
         /* ===== BUTTONS ===== */
@@ -430,18 +438,21 @@
             margin-bottom: 16px;
         }
         .floating-label .input-material, .floating-label .select-material {
-            padding-top: 20px;
+            padding-top: 24px;
             padding-bottom: 8px;
+        }
+        .floating-label input:not(.input-material) {
+            /* for compatibility */ 
         }
         .floating-label label {
             position: absolute;
             left: 16px;
-            top: 10px;
-            font-size: 0.7rem;
-            font-weight: 500;
+            top: 6px;
+            font-size: 0.68rem;
+            font-weight: 600;
             color: var(--on-surface-muted);
             pointer-events: none;
-            letter-spacing: 0.02em;
+            letter-spacing: 0.03em;
             text-transform: uppercase;
         }
 

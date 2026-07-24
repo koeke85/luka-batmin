@@ -112,7 +112,7 @@
     <div class="col-lg-7">
         <!-- Attendance Checklist -->
         <div class="card-material" id="attendee-list-card">
-            <div class="card-header-material d-flex justify-content-between align-items-center">
+            <div class="card-header-material d-flex justify-content-between align-items-center" style="border-bottom:none;padding-bottom:4px;">
                 <div class="d-flex align-items-center gap-2">
                     <span class="material-icons-round">checklist</span>
                     <span>出席與報名管理</span>
@@ -122,6 +122,12 @@
                     <span class="material-icons-round" style="font-size:16px;">photo_camera</span>
                     匯出圖片
                 </button>
+            </div>
+            <div class="px-3 pb-2 d-flex flex-wrap gap-3 align-items-center" style="border-bottom:1px solid var(--outline-variant);font-size:0.82rem;">
+                <span class="fw-bold text-primary">{{ current_activity.activity_date }}</span>
+                <span>場地費 <strong>${{ current_activity.court_fee }}</strong></span>
+                <span>球錢 <strong>${{ current_activity.ball_fee }}</strong></span>
+                <span>已報名 <strong class="text-primary">{{ active_participant_ids|length }}</strong> 人</span>
             </div>
             <div class="table-responsive">
                 <table class="table-material">
@@ -138,7 +144,10 @@
                         <tr>
                             <td>
                                 <div class="d-flex align-items-center gap-2">
-                                    <img src="https://api.dicebear.com/9.x/bottts/svg?seed={{ m.name }}" alt="" class="avatar" style="background:none;">
+                                    <div class="avatar-wrapper">
+                                        <img src="https://api.dicebear.com/9.x/bottts/png?seed={{ m.name }}&size=40&radius=50" alt="" class="avatar" loading="lazy" onerror="this.style.display='none';this.parentElement.querySelector('.avatar-fallback').style.display='flex'">
+                                        <div class="avatar-fallback">{{ m.name[0] }}</div>
+                                    </div>
                                     <div>
                                         <div class="fw-bold" style="font-size:0.92rem;">{{ m.name }}</div>
                                         <div style="font-size:0.72rem;color:var(--on-surface-muted);">
