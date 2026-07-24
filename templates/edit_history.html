@@ -1,51 +1,59 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="container-fluid">
+<div>
     <div class="mb-4">
-        <a href="/history" class="text-decoration-none d-inline-flex align-items-center gap-1 text-muted mb-2">
-            <span class="material-icons-round">arrow_back</span> 返回歷史紀錄
+        <a href="/history" class="d-inline-flex align-items-center gap-1 text-muted mb-2" style="text-decoration:none;font-size:0.88rem;">
+            <span class="material-icons-round" style="font-size:18px;">arrow_back</span> 返回歷史紀錄
         </a>
-        <h2 class="fw-bold">✏️ 編輯歷史活動</h2>
+        <div class="page-title" style="margin-bottom:0;">
+            <span class="material-icons-round">edit</span>
+            編輯歷史活動
+        </div>
     </div>
 
     <form action="/history/{{ activity.id }}/edit" method="post">
         <div class="row g-4">
-            <!-- Left: Config fields -->
             <div class="col-lg-5">
-                <div class="card md-card">
-                    <div class="md-card-header">活動基本資料</div>
-                    <div class="card-body md-card-body">
-                        <div class="form-floating mb-3">
-                            <input type="date" name="activity_date" class="form-control" value="{{ activity.activity_date }}" required>
+                <div class="card-material">
+                    <div class="card-header-material">
+                        <span class="material-icons-round">event</span>
+                        活動基本資料
+                    </div>
+                    <div class="card-body-material">
+                        <div class="floating-label">
+                            <input type="date" name="activity_date" class="input-material" value="{{ activity.activity_date }}" placeholder=" " required>
                             <label>活動日期</label>
                         </div>
-                        <div class="form-floating mb-3">
-                            <input type="number" name="court_fee" class="form-control" value="{{ activity.court_fee }}" required>
+                        <div class="floating-label">
+                            <input type="number" name="court_fee" class="input-material" value="{{ activity.court_fee }}" placeholder=" " required>
                             <label>場地費 ($)</label>
                         </div>
-                        <button type="submit" class="btn btn-md-filled w-100 py-3 mt-4">儲存並重算當週扣款</button>
+                        <button type="submit" class="btn-material btn-primary-material w-100 mt-4">儲存並重算當週扣款</button>
                     </div>
                 </div>
             </div>
 
-            <!-- Right: Checkable member list -->
             <div class="col-lg-7">
-                <div class="card md-card">
-                    <div class="md-card-header">選擇出席人員 (可複選)</div>
-                    <div class="card-body md-card-body">
+                <div class="card-material">
+                    <div class="card-header-material">
+                        <span class="material-icons-round">people</span>
+                        選擇出席人員（可複選）
+                    </div>
+                    <div class="card-body-material">
                         <div class="d-flex flex-wrap gap-2">
                             {% for m in members %}
-                            <div class="attendee-chip">
-                                <input class="btn-check" type="checkbox" name="attendees" value="{{ m.id }}" id="m_{{ m.id }}" 
-                                       {% if m.id in active_participant_ids %}checked{% endif %} autocomplete="off">
-                                <label class="btn btn-chip d-inline-flex align-items-center gap-1" for="m_{{ m.id }}">
-                                    <span class="material-icons-round chip-icon-unselected">add</span>
-                                    <span class="material-icons-round chip-icon-selected d-none">check</span>
-                                    <span>{{ m.name }}</span>
-                                    <span class="chip-badge">{{ '儲' if m.member_type == 'regular' else '臨' }}</span>
-                                </label>
-                            </div>
+                            <label class="chip-material {% if m.id in active_participant_ids %}chip-active{% endif %}">
+                                <input type="checkbox" name="attendees" value="{{ m.id }}" 
+                                       {% if m.id in active_participant_ids %}checked{% endif %} 
+                                       onchange="this.parentElement.classList.toggle('chip-active')">
+                                <span class="chip-icon">
+                                    <span class="material-icons-round chip-add">add</span>
+                                    <span class="material-icons-round chip-check">check</span>
+                                </span>
+                                <span>{{ m.name }}</span>
+                                <span class="chip-badge">{{ '儲' if m.member_type == 'regular' else '臨' }}</span>
+                            </label>
                             {% endfor %}
                         </div>
                     </div>
@@ -56,42 +64,42 @@
 </div>
 
 <style>
-    .btn-chip {
-        background-color: #ffffff;
-        color: var(--md-on-surface-variant);
-        border: 1px solid var(--md-outline);
-        border-radius: var(--radius-pill);
-        padding: 8px 16px;
-        font-size: 0.9rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        user-select: none;
-    }
-    .btn-check:hover + .btn-chip {
-        background-color: rgba(0, 106, 96, 0.05);
-        border-color: var(--md-primary);
-        color: var(--md-primary);
-    }
-    .btn-check:checked + .btn-chip {
-        background-color: var(--md-primary-container);
-        color: var(--md-on-primary-container);
-        border-color: var(--md-primary);
-        box-shadow: 0 2px 4px rgba(0, 106, 96, 0.15);
-    }
-    .btn-check:checked + .btn-chip .chip-icon-unselected {
-        display: none !important;
-    }
-    .btn-check:checked + .btn-chip .chip-icon-selected {
-        display: inline-block !important;
-    }
-    .chip-badge {
-        font-size: 0.72rem;
-        padding: 1px 6px;
-        border-radius: var(--radius-sm);
-        background-color: rgba(0,0,0,0.06);
-        margin-left: 6px;
-        font-weight: 700;
-    }
+.chip-material {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--outline);
+    background: var(--surface-card);
+    color: var(--on-surface);
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+}
+.chip-material:hover {
+    border-color: var(--primary);
+    background: rgba(0,92,187,0.04);
+}
+.chip-material.chip-active {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: #001f3d;
+}
+.chip-material input { display: none; }
+.chip-icon { display: inline-flex; align-items: center; }
+.chip-add { font-size:16px; display:inline-block; }
+.chip-check { font-size:16px; display:none; }
+.chip-active .chip-add { display:none; }
+.chip-active .chip-check { display:inline-block; }
+.chip-badge {
+    font-size: 0.7rem;
+    padding: 1px 6px;
+    border-radius: var(--radius-sm);
+    background: rgba(0,0,0,0.06);
+    font-weight: 700;
+}
 </style>
 {% endblock %}

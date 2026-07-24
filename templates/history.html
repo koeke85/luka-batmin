@@ -1,75 +1,203 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="container-fluid">
+<div>
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="fw-bold">📜 歷史費用紀錄</h2>
-        <a href="/export_excel" class="btn btn-md-tonal d-inline-flex align-items-center gap-2">
+        <h2 class="page-title">
+            <span class="material-icons-round">receipt_long</span> 歷史費用紀錄
+        </h2>
+        <a href="/export_excel" class="btn-material btn-tonal-material btn-sm-material d-inline-flex align-items-center gap-2">
             <span class="material-icons-round">file_download</span> 匯出 Excel
         </a>
     </div>
 
-    <div class="row g-4">
-        {% for item in history_data %}
-        <div class="col-12">
-            <div class="card md-card">
-                <div class="md-card-header bg-light">
-                    <div class="d-flex justify-content-between align-items-center w-100">
-                        <div>
-                            <span class="fw-bold fs-5">{{ item.act.activity_date }}</span>
-                            <span class="badge bg-secondary-subtle text-dark ms-2">{{ item.act.total_people }} 人出席</span>
-                            <a href="/history/{{ item.act.id }}/edit" class="btn btn-sm btn-outline-secondary ms-3 py-1 px-2 d-inline-flex align-items-center gap-1">
-                                <span class="material-icons-round fs-6">edit</span> 編輯活動
-                            </a>
-                        </div>
-                        <div class="text-end">
-                            <span class="text-muted fs-7 me-2">當週收支:</span>
-                            <span class="fw-bold {% if item.net_surplus >= 0 %}text-success{% else %}text-danger{% endif %}">
-                                ${{ item.net_surplus }}
+    <div class="timeline">
+        {% for ym, month_data in grouped.items() %}
+        <div class="timeline-month">
+            <div class="timeline-marker" onclick="toggleMonth(this)">
+                <div class="timeline-dot-month"></div>
+                <span class="timeline-month-label">
+                    <span class="fw-bold">{{ ym[:4] }}年{{ ym[5:7] }}月</span>
+                    <span class="text-muted ms-2" style="font-weight:400;font-size:0.82rem;">{{ month_data.count }} 場</span>
+                </span>
+                <span class="timeline-month-total">
+                    月淨收 <span class="fw-bold {% if month_data.total_net >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        {{ '+' if month_data.total_net >= 0 }}{{ month_data.total_net }}
+                    </span>
+                </span>
+                <span class="material-icons-round timeline-chevron">expand_less</span>
+            </div>
+            <div class="timeline-items">
+                {% for item in month_data.list %}
+                <div class="timeline-item">
+                    <div class="timeline-line-dot">
+                        <div class="timeline-dot"></div>
+                        {% if not loop.last %}<div class="timeline-line"></div>{% endif %}
+                    </div>
+                    <div class="timeline-card">
+                        <div class="timeline-card-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="timeline-date">{{ item.act.activity_date }}</span>
+                                <span class="badge-material badge-primary badge-sm">{{ item.act.total_people }} 人</span>
+                                <a href="/history/{{ item.act.id }}/edit" class="btn-material btn-outline-material btn-sm-material d-inline-flex align-items-center gap-1" style="padding:2px 10px;font-size:0.75rem;">
+                                    <span class="material-icons-round" style="font-size:14px;">edit</span> 編輯
+                                </a>
+                            </div>
+                            <span class="timeline-net {% if item.net_surplus >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                {{ '+' if item.net_surplus >= 0 }}{{ item.net_surplus }}
                             </span>
                         </div>
+                        <div class="timeline-card-body">
+                            <div class="timeline-fees">
+                                <span>場地 <strong>${{ item.act.court_fee }}</strong></span>
+                                <span>球費 <strong>${{ item.act.ball_fee }}</strong></span>
+                                <span>收入 <strong class="text-primary">${{ item.total_revenue }}</strong></span>
+                                <span>支出 <strong>${{ item.total_expense }}</strong></span>
+                                <span>累計 <strong>${{ item.cumulative_surplus }}</strong></span>
+                            </div>
+                            <div style="font-size:0.75rem;color:var(--on-surface-muted);margin-top:6px;">
+                                {{ item.formula }}
+                            </div>
+                            {% if item.net_surplus >= 0 %}
+                            <div class="timeline-surplus-bar positive" style="--pct:{{ (item.net_surplus / 300 * 100)|round }}%"></div>
+                            {% else %}
+                            <div class="timeline-surplus-bar negative" style="--pct:{{ (item.net_surplus / -300 * 100)|round }}%"></div>
+                            {% endif %}
+                            <table class="timeline-table">
+                                <thead><tr><th>姓名</th><th>類型</th><th class="text-end">扣款</th><th>備註</th></tr></thead>
+                                <tbody>
+                                    {% for record in item.act.records %}
+                                    <tr>
+                                        <td class="fw-bold">{{ record.member.name }}</td>
+                                        <td><span class="badge-material {% if record.member.member_type == 'regular' %}badge-soft-primary{% else %}badge-soft-primary{% endif %}">{{ '儲' if record.member.member_type == 'regular' else '臨' }}</span></td>
+                                        <td class="text-end text-danger">-${{ record.deducted_amount }}</td>
+                                        <td>{% if record.deducted_amount == 100 and item.is_capped %}<span class="text-danger">(上限)</span>{% else %}正常{% endif %}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
-                <div class="card-body md-card-body">
-                    <!-- 財務結算摘要 -->
-                    <div class="row g-3 mb-4 bg-light p-3 rounded-md">
-                        <div class="col-md-3">支出總額: <span class="fw-bold">${{ item.total_expense }}</span></div>
-                        <div class="col-md-3">收入總額: <span class="fw-bold text-primary">${{ item.total_revenue }}</span></div>
-                        <div class="col-md-3">週結餘: <span class="fw-bold {% if item.net_surplus >= 0 %}text-success{% else %}text-danger{% endif %}">${{ item.net_surplus }}</span></div>
-                        <div class="col-md-3">累計結餘: <span class="fw-bold text-dark">${{ item.cumulative_surplus }}</span></div>
-                    </div>
-
-                    <table class="table table-hover align-middle">
-                        <thead>
-                            <tr class="text-muted fs-7">
-                                <th>姓名</th><th>類型</th><th class="text-end">扣款金額</th><th>備註</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for record in item.act.records %}
-                            <tr>
-                                <td class="fw-medium">{{ record.member.name }}</td>
-                                <td>
-                                    <span class="badge {% if record.member.member_type == 'regular' %}bg-teal-subtle text-teal{% else %}bg-orange-subtle text-orange{% endif %} rounded-pill">
-                                        {{ '儲值' if record.member.member_type == 'regular' else '臨時' }}
-                                    </span>
-                                </td>
-                                <td class="text-end fw-bold text-danger">-${{ record.deducted_amount }}</td>
-                                <td class="fs-7">
-                                    {% if record.deducted_amount == 100 and item.is_capped %}
-                                    <span class="text-danger fw-bold">(已達扣款上限 $100)</span>
-                                    {% else %}
-                                    正常分攤
-                                    {% endif %}
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+                {% endfor %}
             </div>
         </div>
         {% endfor %}
     </div>
 </div>
+
+<style>
+.timeline { position:relative; padding-left:0; }
+.timeline-month { margin-bottom:12px; }
+
+.timeline-marker {
+    display:flex; align-items:center; gap:12px;
+    padding:12px 16px;
+    background:var(--surface);
+    border-radius:var(--radius-md) var(--radius-md) 0 0;
+    cursor:pointer;
+    user-select:none;
+    border-bottom:1px solid var(--outline-variant);
+    transition:background 0.15s;
+}
+.timeline-marker:hover { background:var(--surface-hover); }
+.timeline-dot-month {
+    width:14px; height:14px; border-radius:50%;
+    background:var(--primary);
+    flex-shrink:0;
+    border:3px solid #d1e4ff;
+}
+.timeline-month-label { flex:1; font-size:0.92rem; }
+.timeline-month-total { font-size:0.82rem; white-space:nowrap; }
+.timeline-chevron { font-size:20px; color:var(--on-surface-muted); transition:transform 0.25s; }
+
+.timeline-month.collapsed .timeline-items { display:none; }
+.timeline-month.collapsed .timeline-chevron { transform:rotate(180deg); }
+
+.timeline-items { padding-left:30px; position:relative; }
+.timeline-item { display:flex; gap:16px; position:relative; padding-bottom:0; }
+.timeline-line-dot { display:flex; flex-direction:column; align-items:center; width:20px; flex-shrink:0; padding-top:28px; }
+.timeline-dot {
+    width:12px; height:12px; border-radius:50%;
+    background:var(--primary-light);
+    border:2px solid var(--primary);
+    flex-shrink:0;
+    z-index:1;
+}
+.timeline-line {
+    width:2px; flex:1; min-height:20px;
+    background:var(--outline-variant);
+    margin-top:4px;
+}
+
+.timeline-card {
+    flex:1;
+    background:var(--surface-card);
+    border-radius:var(--radius-md);
+    border:1px solid var(--outline-variant);
+    margin-bottom:12px;
+    overflow:hidden;
+    transition:box-shadow 0.15s;
+}
+.timeline-card:hover { box-shadow:var(--shadow-sm); }
+.timeline-card-header {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 16px;
+    border-bottom:1px solid var(--outline-variant);
+    background:var(--surface);
+}
+.timeline-date { font-weight:600; font-size:0.9rem; }
+.timeline-net { font-weight:700; font-size:0.95rem; }
+.timeline-card-body { padding:12px 16px; }
+
+.timeline-fees {
+    display:flex; flex-wrap:wrap; gap:6px 16px;
+    font-size:0.82rem;
+    color:var(--on-surface-muted);
+}
+.timeline-surplus-bar {
+    height:4px;
+    border-radius:3px;
+    margin:6px 0 8px;
+    background:var(--outline-variant);
+    position:relative;
+    overflow:hidden;
+}
+.timeline-surplus-bar::after {
+    content:'';
+    position:absolute; left:0; top:0; bottom:0;
+    width:var(--pct);
+    border-radius:3px;
+    transition:width 0.4s;
+}
+.timeline-surplus-bar.positive::after { background:#2e7d32; }
+.timeline-surplus-bar.negative::after { background:var(--error, #b3261e); }
+
+.timeline-table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:0.82rem;
+    margin-top:6px;
+}
+.timeline-table th {
+    text-align:left;
+    padding:4px 6px;
+    color:var(--on-surface-muted);
+    font-weight:600;
+    border-bottom:1px solid var(--outline-variant);
+}
+.timeline-table td {
+    padding:4px 6px;
+    border-bottom:1px solid var(--outline-variant);
+}
+.timeline-table tbody tr:last-child td { border-bottom:none; }
+
+.badge-sm { font-size:0.72rem; padding:1px 8px; }
+</style>
+
+<script>
+function toggleMonth(el) {
+    el.closest('.timeline-month').classList.toggle('collapsed');
+}
+</script>
 {% endblock %}
