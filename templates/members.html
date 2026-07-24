@@ -25,9 +25,7 @@
                         <tr>
                             <td>
                                 <div class="d-flex align-items-center gap-2">
-                                    <div class="avatar-circle">
-                                        {{ m.name[0] if m.name else '?' }}
-                                    </div>
+                                    <img src="https://api.dicebear.com/9.x/bottts/svg?seed={{ m.name }}" alt="" class="avatar">
                                     <span class="fw-bold text-dark">{{ m.name }}</span>
                                 </div>
                             </td>

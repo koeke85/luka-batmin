@@ -1,262 +1,316 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="container-fluid">
-    <h2 class="fw-bold mb-4">🏸 {{ settings.system_name }}</h2>
+<div class="page-title">
+    <span class="material-icons-round">home</span>
+    {{ settings.system_name }}
+</div>
 
-    {% if not current_activity %}
-    <!-- Case 1: No Active Activity - Show Launch Form -->
-    <div class="card md-card">
-        <div class="md-card-header">
-            <span class="material-icons-round text-primary">add_circle</span>
-            發起本週羽球活動
-        </div>
-        <div class="card-body md-card-body">
-            <form action="/launch_activity" method="post" class="row g-3">
+{% if not current_activity %}
+<div class="card-material">
+    <div class="card-header-material">
+        <span class="material-icons-round">add_circle</span>
+        發起本週羽球活動
+    </div>
+    <div class="card-body-material">
+        <form action="/launch_activity" method="post">
+            <div class="row g-3">
                 <div class="col-md-6">
-                    <div class="form-floating">
-                        <input type="date" name="activity_date" class="form-control" id="activity_date" required>
-                        <label for="activity_date">活動日期</label>
+                    <div class="floating-label">
+                        <input type="date" name="activity_date" class="input-material" id="activity_date" placeholder=" " required>
+                        <label>活動日期</label>
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <div class="form-floating">
-                        <input type="number" name="court_fee" class="form-control" value="{{ settings.default_court_fee }}" required>
+                    <div class="floating-label">
+                        <input type="number" name="court_fee" class="input-material" value="{{ settings.default_court_fee }}" placeholder=" " required>
                         <label>場地費 ($)</label>
                     </div>
                 </div>
                 <input type="hidden" name="ball_fee" value="0">
                 <div class="col-12">
-                    <button type="submit" class="btn btn-md-filled w-100 py-3">發起本週活動</button>
-                </div>
-            </form>
-        </div>
-    </div>
-    {% else %}
-    <!-- Case 2: Active Activity exists - Show Dashboard Checklist -->
-    <div class="row g-4">
-        <!-- Left: Activity Status and Add Member -->
-        <div class="col-lg-5">
-            <!-- Stat Card -->
-            <div class="card md-card mb-4 bg-primary-container-soft">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h4 class="fw-bold text-primary mb-0">本週活動詳情</h4>
-                        <span class="badge bg-primary text-white rounded-pill px-3 py-1.5">{{ current_activity.activity_date }}</span>
-                    </div>
-                    <div class="row g-3 my-2 text-dark">
-                        <div class="col-6">場地費用: <strong class="fs-5">${{ current_activity.court_fee }}</strong></div>
-                        <div class="col-6">預計出席: <strong class="fs-5 text-primary">{{ current_activity.total_people }} 人</strong></div>
-                        <div class="col-12 mt-2">
-                            <span class="text-muted fs-7">球錢說明：系統在結算時會自動按出席人數計算球數（每2人配1顆球，一桶50元計）。</span>
-                        </div>
-                    </div>
-                    
-                    <form action="/finalize_activity/{{ current_activity.id }}" method="post" class="mt-4">
-                        <button type="submit" class="btn btn-md-filled w-100 py-3 d-flex align-items-center justify-content-center gap-2">
-                            <span class="material-icons-round">check_circle</span> 結算並扣款
-                        </button>
-                    </form>
+                    <button type="submit" class="btn-material btn-primary-material w-100">發起本週活動</button>
                 </div>
             </div>
-
-            <!-- Quick Add Member Card -->
-            <div class="card md-card">
-                <div class="md-card-header">
-                    <span class="material-icons-round text-primary">person_add</span>
-                    快速新增社區成員
+        </form>
+    </div>
+</div>
+{% else %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <!-- Activity Status Card -->
+        <div class="card-material mb-4" style="background:linear-gradient(135deg, #e3efff 0%, #f0f7ff 100%);border:1px solid rgba(0,92,187,0.08);">
+            <div class="card-body-material">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold text-primary mb-0" style="font-size:1.1rem;">
+                        <span class="material-icons-round" style="font-size:20px;vertical-align:middle;margin-right:6px;">event</span>
+                        本週活動
+                    </h4>
+                    <span class="badge-material badge-primary">{{ current_activity.activity_date }}</span>
                 </div>
-                <div class="card-body md-card-body">
-                    <form action="/add_member" method="post" class="row g-3">
+                <div class="row g-3 my-2">
+                    <div class="col-6">
+                        <div style="font-size:0.75rem;color:var(--on-surface-muted);font-weight:500;text-transform:uppercase;letter-spacing:0.04em;">場地費用</div>
+                        <div style="font-size:1.3rem;font-weight:700;">${{ current_activity.court_fee }}</div>
+                    </div>
+                    <div class="col-6">
+                        <div style="font-size:0.75rem;color:var(--on-surface-muted);font-weight:500;text-transform:uppercase;letter-spacing:0.04em;">預計出席</div>
+                        <div style="font-size:1.3rem;font-weight:700;color:var(--primary);">{{ current_activity.total_people }} 人</div>
+                    </div>
+                </div>
+                <div class="mt-3 mb-4">
+                    <span class="text-muted fs-7">球錢說明：系統在結算時會自動按出席人數計算球數（每2人配1顆球，一桶50元計）。</span>
+                </div>
+                <form action="/finalize_activity/{{ current_activity.id }}" method="post">
+                    <button type="submit" class="btn-material btn-primary-material w-100" style="padding:12px 24px;">
+                        <span class="material-icons-round" style="font-size:20px;">check_circle</span>
+                        結算並扣款
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Quick Add Member -->
+        <div class="card-material">
+            <div class="card-header-material">
+                <span class="material-icons-round">person_add</span>
+                快速新增社區成員
+            </div>
+            <div class="card-body-material">
+                <form action="/add_member" method="post">
+                    <div class="row g-3">
                         <div class="col-6">
-                            <div class="form-floating">
-                                <input type="text" name="name" class="form-control" placeholder="姓名" required>
+                            <div class="floating-label">
+                                <input type="text" name="name" class="input-material" placeholder=" " required>
                                 <label>姓名</label>
                             </div>
                         </div>
                         <div class="col-6">
-                            <div class="form-floating">
-                                <input type="text" name="household" class="form-control" placeholder="戶別">
+                            <div class="floating-label">
+                                <input type="text" name="household" class="input-material" placeholder=" ">
                                 <label>戶別 (例如: 12F-1)</label>
                             </div>
                         </div>
                         <div class="col-12">
-                            <div class="form-floating">
-                                <select name="member_type" class="form-select">
-                                    <option value="regular" selected>儲值會員</option>
+                            <div class="floating-label">
+                                <select name="member_type" class="select-material">
+                                    <option value="regular">儲值會員</option>
                                     <option value="temporary">臨時會員</option>
                                 </select>
                                 <label>會員類型</label>
                             </div>
                         </div>
                         <div class="col-12">
-                            <button type="submit" class="btn btn-md-tonal w-100 py-2.5">新增並加入清冊</button>
+                            <button type="submit" class="btn-material btn-tonal-material w-100">新增並加入清冊</button>
                         </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        <!-- Right: Interactive Checklist for Attendance -->
-        <div class="col-lg-7">
-            <div class="card md-card" id="attendee-list-card">
-                <div class="md-card-header d-flex justify-content-between align-items-center">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="material-icons-round text-primary">checklist</span>
-                        <span>出席與報名管理 (全社成員清冊)</span>
                     </div>
-                    <button onclick="exportImage()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
-                        <span class="material-icons-round fs-6">photo_camera</span> 匯出圖片
-                    </button>
-                </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table md-table md-table-hover align-middle">
-                            <thead>
-                                <tr>
-                                    <th>成員姓名</th>
-                                    <th>戶別</th>
-                                    <th>餘額</th>
-                                    <th class="text-end">出席狀態 / 操作</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for m in members %}
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <div class="avatar-circle">
-                                                {{ m.name[0] if m.name else '?' }}
-                                            </div>
-                                            <div>
-                                                <span class="fw-bold text-dark">{{ m.name }}</span>
-                                                <span class="text-muted d-block" style="font-size: 0.72rem;">
-                                                    {{ '儲值' if m.member_type == 'regular' else '臨時' }}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>{{ m.household or '無' }}</td>
-                                    <td>
-                                        <span class="fw-bold {% if m.balance < settings.low_balance_threshold %}text-danger{% else %}text-success{% endif %}">
-                                            ${{ m.balance }}
-                                        </span>
-                                    </td>
-                                    <td class="text-end">
-                                        <div class="d-inline-flex align-items-center gap-1">
-                                        {% if m.id in active_participant_ids %}
-                                            <span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1" style="font-size: 0.8rem;">
-                                                <span class="material-icons-round fs-6">done</span>已報名
-                                            </span>
-                                            <form action="/remove_participant" method="post" class="d-inline">
-                                                <input type="hidden" name="activity_id" value="{{ current_activity.id }}">
-                                                <input type="hidden" name="member_id" value="{{ m.id }}">
-                                                <button type="submit" class="btn btn-sm btn-outline-danger px-2 py-1" title="取消報名">✕</button>
-                                            </form>
-                                        {% else %}
-                                            <form action="/add_participant" method="post" class="d-inline">
-                                                <input type="hidden" name="activity_id" value="{{ current_activity.id }}">
-                                                <input type="hidden" name="member_id" value="{{ m.id }}">
-                                                <button type="submit" class="btn btn-sm btn-md-tonal px-2 py-1">加入</button>
-                                            </form>
-                                        {% endif %}
-                                            <button class="btn btn-sm btn-outline-secondary px-2 py-1" onclick="openEditModal({{ m.id }}, '{{ m.name }}', '{{ m.household }}', '{{ m.member_type }}')" title="編輯成員">✎</button>
-                                            <form action="/members/{{ m.id }}/delete" method="post" class="d-inline" onsubmit="return confirm('確定刪除成員 {{ m.name }}？')">
-                                                <button type="submit" class="btn btn-sm btn-outline-danger px-2 py-1" title="刪除成員">🗑</button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                                {% else %}
-                                <tr>
-                                    <td colspan="4" class="text-center py-5 text-muted">目前尚無成員，請先在左下方新增。</td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                </form>
             </div>
         </div>
     </div>
-    {% endif %}
+
+    <div class="col-lg-7">
+        <!-- Attendance Checklist -->
+        <div class="card-material" id="attendee-list-card">
+            <div class="card-header-material d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="material-icons-round">checklist</span>
+                    <span>出席與報名管理</span>
+                    <span class="badge-material badge-soft-primary" style="font-size:0.7rem;">{{ members|length }} 位成員</span>
+                </div>
+                <button onclick="exportImage()" class="btn-material btn-outline-material btn-sm-material">
+                    <span class="material-icons-round" style="font-size:16px;">photo_camera</span>
+                    匯出圖片
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="table-material">
+                    <thead>
+                        <tr>
+                            <th>成員</th>
+                            <th>戶別</th>
+                            <th>餘額</th>
+                            <th class="text-end">狀態 / 操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in members %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <img src="https://api.dicebear.com/9.x/bottts/svg?seed={{ m.name }}" alt="" class="avatar" style="background:none;">
+                                    <div>
+                                        <div class="fw-bold" style="font-size:0.92rem;">{{ m.name }}</div>
+                                        <div style="font-size:0.72rem;color:var(--on-surface-muted);">
+                                            {{ '儲值會員' if m.member_type == 'regular' else '臨時會員' }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-muted" style="font-size:0.85rem;">{{ m.household or '無' }}</td>
+                            <td>
+                                <span class="fw-bold {% if m.balance < settings.low_balance_threshold %}text-danger{% else %}text-success{% endif %}">
+                                    ${{ m.balance }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex align-items-center gap-1" style="flex-wrap:nowrap;">
+                                {% if m.id in active_participant_ids %}
+                                    <span class="badge-material badge-soft-primary" style="white-space:nowrap;">
+                                        <span class="material-icons-round" style="font-size:16px;">done</span>已報名
+                                    </span>
+                                    <form action="/remove_participant" method="post" class="d-inline">
+                                        <input type="hidden" name="activity_id" value="{{ current_activity.id }}">
+                                        <input type="hidden" name="member_id" value="{{ m.id }}">
+                                        <button type="submit" class="btn-icon-material" title="取消報名">
+                                            <span class="material-icons-round" style="font-size:18px;">close</span>
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <form action="/add_participant" method="post" class="d-inline">
+                                        <input type="hidden" name="activity_id" value="{{ current_activity.id }}">
+                                        <input type="hidden" name="member_id" value="{{ m.id }}">
+                                        <button type="submit" class="btn-material btn-tonal-material btn-sm-material">
+                                            <span class="material-icons-round" style="font-size:16px;">add</span>
+                                            加入
+                                        </button>
+                                    </form>
+                                {% endif %}
+                                    <button class="btn-icon-material" onclick="openEditModal({{ m.id }}, '{{ m.name }}', '{{ m.household }}', '{{ m.member_type }}')" title="編輯成員">
+                                        <span class="material-icons-round" style="font-size:18px;">edit</span>
+                                    </button>
+                                    <form action="/members/{{ m.id }}/delete" method="post" class="d-inline" onsubmit="return confirm('確定刪除成員 {{ m.name }}？')">
+                                        <button type="submit" class="btn-icon-material btn-icon-material-danger" title="刪除成員">
+                                            <span class="material-icons-round" style="font-size:18px;">delete</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">目前尚無成員，請先在左下方新增。</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>
+{% endif %}
+
+<!-- Edit Member Dialog -->
+<div class="modal-overlay" id="editModalOverlay" style="display:none;" onclick="closeEditModal(event)">
+    <div class="modal-dialog-material" onclick="event.stopPropagation()">
+        <div class="modal-header-material">
+            <span class="material-icons-round" style="color:var(--primary);">edit</span>
+            編輯成員
+            <button onclick="closeEditModal()" class="btn-icon-material" style="margin-left:auto;border:none;">
+                <span class="material-icons-round" style="font-size:20px;">close</span>
+            </button>
+        </div>
+        <form id="editMemberForm" method="post" action="">
+            <div class="modal-body-material">
+                <div class="floating-label">
+                    <input type="text" name="name" class="input-material" id="edit-name" placeholder=" " required>
+                    <label>姓名</label>
+                </div>
+                <div class="floating-label">
+                    <input type="text" name="household" class="input-material" id="edit-household" placeholder=" ">
+                    <label>戶別</label>
+                </div>
+                <div class="floating-label">
+                    <select name="member_type" class="select-material" id="edit-type">
+                        <option value="regular">儲值會員</option>
+                        <option value="temporary">臨時會員</option>
+                    </select>
+                    <label>會員類型</label>
+                </div>
+            </div>
+            <div class="modal-footer-material">
+                <button type="button" onclick="closeEditModal()" class="btn-material btn-outline-material">取消</button>
+                <button type="submit" class="btn-material btn-primary-material">儲存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    animation: fadeIn 0.15s ease;
+}
+.modal-dialog-material {
+    background: white;
+    border-radius: var(--radius-lg);
+    width: 400px;
+    max-width: 90vw;
+    box-shadow: var(--shadow-lg);
+    animation: slideUp 0.2s ease;
+    overflow: hidden;
+}
+.modal-header-material {
+    padding: 20px 24px 0;
+    font-weight: 700;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.modal-body-material {
+    padding: 20px 24px;
+}
+.modal-footer-material {
+    padding: 0 24px 20px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+</style>
 
 <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
-<script>
-    // 自動預填今日日期
-    document.addEventListener('DOMContentLoaded', function() {
-        const dateInput = document.getElementById('activity_date');
-        if (dateInput && !dateInput.value) {
-            const today = new Date().toISOString().split('T')[0];
-            dateInput.value = today;
-        }
-    });
-
-    // 匯出出席清單圖片
-    function exportImage() {
-        const el = document.querySelector("#attendee-list-card");
-        // 隱藏操作按鈕，使截圖更乾淨
-        const forms = el.querySelectorAll("form");
-        const exportBtn = el.querySelector("button");
-        forms.forEach(f => f.style.visibility = 'hidden');
-        if (exportBtn) exportBtn.style.visibility = 'hidden';
-        
-        html2canvas(el).then(canvas => {
-            const link = document.createElement('a');
-            link.download = 'badminton_attendance.png';
-            link.href = canvas.toDataURL("image/png");
-            link.click();
-            
-            // 還原按鈕顯示
-            forms.forEach(f => f.style.visibility = 'visible');
-            if (exportBtn) exportBtn.style.visibility = 'visible';
-        });
-    }
-</script>
-{% endblock %}
-
-<!-- Edit Member Modal -->
-<div class="modal fade" id="editMemberModal" tabindex="-1">
-    <div class="modal-dialog modal-sm modal-dialog-centered">
-        <div class="modal-content" style="border-radius: var(--radius-lg);">
-            <form action="" method="post" id="editMemberForm">
-                <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title fw-bold">編輯成員</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label text-muted small">姓名</label>
-                        <input type="text" name="name" class="form-control" id="edit-name" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label text-muted small">戶別</label>
-                        <input type="text" name="household" class="form-control" id="edit-household">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label text-muted small">會員類型</label>
-                        <select name="member_type" class="form-select" id="edit-type">
-                            <option value="regular">儲值會員</option>
-                            <option value="temporary">臨時會員</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
-                    <button type="submit" class="btn btn-primary">儲存</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
 <script>
 function openEditModal(id, name, household, type) {
     document.getElementById('editMemberForm').action = '/members/' + id + '/edit';
     document.getElementById('edit-name').value = name;
     document.getElementById('edit-household').value = household;
     document.getElementById('edit-type').value = type;
-    new bootstrap.Modal(document.getElementById('editMemberModal')).show();
+    document.getElementById('editModalOverlay').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+function closeEditModal(e) {
+    if (e && e.target !== e.currentTarget) return;
+    document.getElementById('editModalOverlay').style.display = 'none';
+    document.body.style.overflow = '';
+}
+document.addEventListener('DOMContentLoaded', function() {
+    const dateInput = document.getElementById('activity_date');
+    if (dateInput && !dateInput.value) {
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.value = today;
+    }
+});
+function exportImage() {
+    const el = document.querySelector("#attendee-list-card");
+    const actions = el.querySelectorAll("form, .btn-outline-material");
+    actions.forEach(a => a.style.visibility = 'hidden');
+    html2canvas(el).then(canvas => {
+        const link = document.createElement('a');
+        link.download = 'badminton_attendance.png';
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        actions.forEach(a => a.style.visibility = 'visible');
+    });
 }
 </script>
+{% endblock %}
